@@ -19,6 +19,14 @@ typedef struct {
     Dot* dots;
 } State;
 
+Screen dotsScreen = {
+    &Dots_init,
+    &Dots_update,
+    &Dots_draw,
+    &Dots_unload,
+    false
+};
+
 static State state;
 
 void Dots_init() {
@@ -28,7 +36,7 @@ void Dots_init() {
     };
 }
 
-void Dots_update() {
+void Dots_update([[maybe_unused]] float dt) {
     if (IsWindowResized()) {
         state.camera.zoom = calculateScreenZoom(WORLD_WIDTH, WORLD_HEIGHT);
     }

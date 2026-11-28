@@ -1,3 +1,7 @@
+#pragma once
+#include "constants.h"
+
+extern Screen shaderScreen;
 
 void FragShaderToy_init();
 

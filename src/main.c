@@ -6,10 +6,17 @@
 #include "fragshadertoy.h"
 #include <stdint.h>
 
-void unloadScreen(Screen screen);
-void loadScreen(Screen screen);
+void unloadScreen(ScreenType screen);
+void loadScreen(ScreenType screen);
 
-static Screen currentScreen = MENU_SCREEN;
+static ScreenType current = MENU_SCREEN;
+
+// Screens structs should match the order of ScreenType in constants.h
+static Screen* screens[] = {
+    &menuScreen,
+    &dotsScreen,
+    &shaderScreen
+};
 
 int main(void) {
     // cd to the executable dir so assets are loaded properly
@@ -28,61 +35,41 @@ int main(void) {
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
-    loadScreen(currentScreen);
+    loadScreen(current);
 
     while (!WindowShouldClose()) {
-        switch (currentScreen) {
-            case MENU_SCREEN:
-                Menu_update();
-                Menu_draw();
-                break;
-            case DOTS_SCREEN:
-                Dots_update();
-                Dots_draw();
-                break;
-            case SHADER_SCREEN:
-                FragShaderToy_update(GetFrameTime());
-                FragShaderToy_draw();
-                break;
-        }
+        screens[current]->update(GetFrameTime());
+        screens[current]->draw();
     }
 
-    unloadScreen(currentScreen);
+    unloadScreen(current);
     
     CloseWindow();
     return 0;
 }
 
-void changeScreen(Screen screen) {
-    unloadScreen(currentScreen);
-    currentScreen = screen;
+void changeScreen(ScreenType screen) {
+    unloadScreen(current);
+    current = screen;
     loadScreen(screen);
 }
 
-void unloadScreen(Screen screen) {
-    switch (screen) {
-        case MENU_SCREEN:
-            Menu_unload();
-            break;
-        case DOTS_SCREEN:
-            Dots_unload();
-            break;
-        case SHADER_SCREEN:
-            FragShaderToy_unload();
-            break;
+void unloadScreen(ScreenType screen) {
+    if (!screens[screen]->loaded) {
+        TraceLog(LOG_WARNING, "Called unload on screen %d but screen is marked"
+            "as unloaded", screen);
+        return;
     }
+    screens[screen]->unload();
+    screens[screen]->loaded = false;
 }
 
-void loadScreen(Screen screen) {
-    switch (screen) {
-        case MENU_SCREEN:
-            Menu_init();
-            break;
-        case DOTS_SCREEN:
-            Dots_init();
-            break;
-        case SHADER_SCREEN:
-            FragShaderToy_init();
-            break;
+void loadScreen(ScreenType screen) {
+    if (screens[screen]->loaded) {
+        TraceLog(LOG_WARNING, "Called load on screen %d but screen is marked"
+            "as loaded", screen);
+        return;
     }
+    screens[screen]->init();
+    screens[screen]->loaded = true;
 }

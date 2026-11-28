@@ -20,7 +20,6 @@ static const char FRAG_MARBLING[] = {
 
 typedef struct {
     bool showGuide;
-    bool killed;  // stop updates so everything can unload
     int currentShader;
     float time;  // time in seconds
     Camera2D camera;
@@ -28,6 +27,14 @@ typedef struct {
 
 const int WORLD_WIDTH = 1600;
 const int WORLD_HEIGHT = 1000;
+
+Screen shaderScreen = {
+    &FragShaderToy_init,
+    &FragShaderToy_update,
+    &FragShaderToy_draw,
+    &FragShaderToy_unload,
+    false
+};
 
 static State state; 
 
@@ -53,7 +60,6 @@ static RenderTexture2D renderTarget;
 void FragShaderToy_init() {
     state = (State){
         true,
-        false,
         0, 
         0.0f,
         initialiseScaledCamera(WORLD_WIDTH, WORLD_HEIGHT)
@@ -90,11 +96,10 @@ void FragShaderToy_update(float dt) {
             &screenSize, SHADER_UNIFORM_VEC2);
     }
     if (IsKeyPressed(KEY_ESCAPE)) {
-        state.killed = true;
         changeScreen(MENU_SCREEN);
     }
 
-    if (state.killed) return;
+    if (!shaderScreen.loaded) return;
 
     state.time += dt;
     
@@ -126,7 +131,7 @@ void FragShaderToy_update(float dt) {
 }
 
 void FragShaderToy_draw() {
-    if (state.killed) return;
+    if (!shaderScreen.loaded) return;
     
     BeginTextureMode(renderTarget);
     DrawTexturePro(prettyPicture, 

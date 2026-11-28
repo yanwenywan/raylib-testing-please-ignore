@@ -8,6 +8,14 @@
 static const int WORLD_WIDTH = 1600;
 static const int WORLD_HEIGHT = 1000;
 
+Screen menuScreen = {
+    &Menu_init,
+    &Menu_update,
+    &Menu_draw,
+    &Menu_unload,
+    false
+};
+
 static Camera2D camera;
 static SimpleButton* buttonArrayList;
 
@@ -31,7 +39,7 @@ void Menu_init() {
     ));
 }
 
-void Menu_update() {
+void Menu_update([[maybe_unused]] float dt) {
     if (IsWindowResized()) {
         camera.zoom = calculateScreenZoom(WORLD_WIDTH, WORLD_HEIGHT);
     }
