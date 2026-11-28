@@ -11,8 +11,6 @@ void loadScreen(Screen screen);
 
 static Screen currentScreen = MENU_SCREEN;
 
-static Dots dotsScreen;
-
 int main(void) {
     // cd to the executable dir so assets are loaded properly
     ChangeDirectory(GetApplicationDirectory());
@@ -39,8 +37,8 @@ int main(void) {
                 Menu_draw();
                 break;
             case DOTS_SCREEN:
-                Dots_update(&dotsScreen);
-                Dots_draw(&dotsScreen);
+                Dots_update();
+                Dots_draw();
                 break;
             case SHADER_SCREEN:
                 FragShaderToy_update(GetFrameTime());
@@ -67,7 +65,7 @@ void unloadScreen(Screen screen) {
             Menu_unload();
             break;
         case DOTS_SCREEN:
-            Dots_unload(&dotsScreen);
+            Dots_unload();
             break;
         case SHADER_SCREEN:
             FragShaderToy_unload();
@@ -81,7 +79,7 @@ void loadScreen(Screen screen) {
             Menu_init();
             break;
         case DOTS_SCREEN:
-            Dots_init(&dotsScreen);
+            Dots_init();
             break;
         case SHADER_SCREEN:
             FragShaderToy_init();

@@ -1,22 +1,10 @@
 #pragma once
 
-#include "raylib.h"
+void Dots_init();
 
-typedef struct Dot {
-    Vector2 pos;
-    Color colour;
-} Dot;
+void Dots_update();
 
-typedef struct Dots {
-    Camera2D camera;
-    Dot* dots;
-} Dots;
+void Dots_draw();
 
-void Dots_init(Dots* this);
-
-void Dots_update(Dots* this);
-
-void Dots_draw(Dots* this);
-
-void Dots_unload(Dots* this);
+void Dots_unload();
 
