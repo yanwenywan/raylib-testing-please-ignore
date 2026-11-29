@@ -25,6 +25,12 @@ void updateCursor();
 void handleLineWrapMovements(int vertDistance, int horizDistance);
 void drawCursor();
 
+/** 
+ * Calculate the last possible (x,y) cursor position that is on-grid and
+ * within margin
+ */
+Vector2 pageEndLoc();
+
 
 // starting world width and height in pt (world coords) - no plan to dynamic
 // scale
@@ -115,18 +121,24 @@ void centreOnCursor() {
 void updateCursor() {
     int vertDistance = FONT_SIZE + LETTER_SPACING;
     int horizDistance = FONT_SIZE + LINE_SPACING;
+    Vector2 pageEnd = pageEndLoc();
+    bool shift = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
 
     if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP)) {
         state.cursor.loc.y -= vertDistance;
+        if (shift) state.cursor.loc.y = pageStart.y;
     }
     if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN)) {
         state.cursor.loc.y += vertDistance;
+        if (shift) state.cursor.loc.y = pageEnd.y;
     }
     if (IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) {
         state.cursor.loc.x -= horizDistance;
+        if (shift) state.cursor.loc.x = pageEnd.x;
     }
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT)) {
         state.cursor.loc.x += horizDistance;
+        if (shift) state.cursor.loc.x = pageStart.x;
     }
 
     handleLineWrapMovements(vertDistance, horizDistance);
@@ -140,15 +152,13 @@ void updateCursor() {
 void handleLineWrapMovements(int vertDistance, int horizDistance) {
     bool atTopOfPage = state.cursor.loc.y <= pageStart.y;
     bool atRightOfPage = state.cursor.loc.x >= pageStart.x;
-    float pageEndPos = MARGIN + floorf(
-        (float)(PAGEHEIGHT - 2*MARGIN - FONT_SIZE) / (FONT_SIZE + LETTER_SPACING)
-    ) * (FONT_SIZE + LETTER_SPACING);  // basically the last y pos on-grid and in-margin
+    Vector2 pageEnd = pageEndLoc();
     
     if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
         if (atTopOfPage && atRightOfPage) return;
 
         if (atTopOfPage) {
-            state.cursor.loc.y = pageEndPos;
+            state.cursor.loc.y = pageEnd.y;
             state.cursor.loc.x += horizDistance;
         }
         else {
@@ -163,6 +173,12 @@ void handleLineWrapMovements(int vertDistance, int horizDistance) {
         state.cursor.loc.y = pageStart.y;
         state.cursor.loc.x -= horizDistance;
     }
+    else if (IsKeyPressed(KEY_HOME)) {
+        state.cursor.loc.y = pageStart.y;
+    }
+    else if (IsKeyPressed(KEY_END)) {
+        state.cursor.loc.y = pageEnd.y;
+    }
 }
 
 void drawCursor() {
@@ -171,4 +187,15 @@ void drawCursor() {
         rectFromVecVec(state.cursor.loc, (Vector2){FONT_SIZE, FONT_SIZE}), 
         1.0f, color
     );
+}
+
+inline Vector2 pageEndLoc() {
+    float pageEndPos = MARGIN + floorf(
+        (float)(PAGEHEIGHT - 2*MARGIN - FONT_SIZE) / (FONT_SIZE + LETTER_SPACING)
+    ) * (FONT_SIZE + LETTER_SPACING);  // basically the last y pos on-grid and in-margin
+    float pageLeftPos = PAGEWIDTH - MARGIN - floorf(
+        (float)(PAGEWIDTH - 2*MARGIN) / (FONT_SIZE + LINE_SPACING)
+    ) * (FONT_SIZE + LINE_SPACING);  // last x pos on-grid and in-margin
+
+    return (Vector2){pageLeftPos, pageEndPos};
 }

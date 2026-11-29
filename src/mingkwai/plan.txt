@@ -4,18 +4,19 @@ Mingkwai typewriter simulation in raylib
 
 PAPER
 
-- A4 paper, square cursor
-- should be a size in points - we can pretend to have a page there and a background
-- gridless, but a soft grid on the select cursor so it moves down by intervals
+- A4 paper, square cursor /
+- should be a size in points - we can pretend to have a page there and a background /
+- gridless, but a soft grid on the select cursor so it moves down by intervals /
 - user should be able to scroll and pan and hotkey to recentre back on the cursor
-- arrow keys to move between spaces on the grid - automatic moving too, see TYPING
-    - cursor can move too close to the edge of a page, it should turn red, and not permit typing
+- arrow keys to move between spaces on the grid - automatic moving too, see TYPING /
+    - cursor can move too close to the edge of a page, it should turn red, and not permit typing /
+        - TODO proper cursor graphic
     - cursor should not be able to move signifcantly off a page
-    - home and end to move to the start and end of a column
-    - shift arrow keys to move to the extremes (row/coln) in any direction, grid aligned
+    - home and end to move to the start and end of a column /
+    - shift arrow keys to move to the extremes (row/coln) in any direction, grid aligned /
     [o] movement should be smooth
     [o] a free move mode [note optional means optional]
-- world coordinates should be point based, i.e. if the cursor is 12 units, that's 12 pt 
+- world coordinates should be point based, i.e. if the cursor is 12 units, that's 12 pt /
 
     STRUCTURE
 
