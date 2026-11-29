@@ -1,5 +1,5 @@
 #include "dots.h"
-#include "constants.h"
+#include "global.h"
 #include "raylib.h"
 #include "raymath.h"
 #include "stb_ds.h"

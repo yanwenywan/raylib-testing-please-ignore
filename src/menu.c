@@ -1,7 +1,7 @@
 #include "raylib.h"
 #include "stb_ds.h"
 #include "util.h"
-#include "constants.h"
+#include "global.h"
 #include "components/button.h"
 #include "menu.h"
 

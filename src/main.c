@@ -1,7 +1,7 @@
 #include "menu.h"
 #include "raylib.h"
 #include "stb_ds.h"
-#include "constants.h"
+#include "global.h"
 #include "dots.h"
 #include "fragshadertoy.h"
 #include <stdint.h>
@@ -11,7 +11,7 @@ void loadScreen(ScreenType screen);
 
 static ScreenType current = MENU_SCREEN;
 
-// Screens structs should match the order of ScreenType in constants.h
+// Screens structs should match the order of ScreenType in global.h
 static Screen* screens[] = {
     &menuScreen,
     &dotsScreen,
