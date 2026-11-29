@@ -21,6 +21,7 @@ static SimpleButton* buttonArrayList;
 
 void switchToDotsScreen();
 void switchToShaderScreen();
+void switchToMingkwaiScreen();
 
 void Menu_init() {
     camera = initialiseScaledCamera(WORLD_WIDTH, WORLD_HEIGHT);
@@ -36,6 +37,12 @@ void Menu_init() {
         &switchToShaderScreen, 
         BLUE, RED, 
         makeSimpleText("Frag shader thing", 370, 110, 30, WHITE)
+    ));
+    arrpush(buttonArrayList, makeSimpleButton(
+        (Rectangle){680, 100, 300, 120}, 
+        &switchToMingkwaiScreen, 
+        GREEN, RED, 
+        makeSimpleText("Mingkwai\ntypewriter", 690, 110, 30, WHITE)
     ));
 }
 
@@ -74,4 +81,8 @@ void switchToDotsScreen() {
 
 void switchToShaderScreen() {
     changeScreen(SHADER_SCREEN);
+}
+
+void switchToMingkwaiScreen() {
+    changeScreen(MINGKWAI_SCREEN);
 }

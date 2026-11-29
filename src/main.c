@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "mingkwai/mingkwai.h"
 #include "raylib.h"
 #include "stb_ds.h"
 #include "global.h"
@@ -15,7 +16,8 @@ static ScreenType current = MENU_SCREEN;
 static Screen* screens[] = {
     &menuScreen,
     &dotsScreen,
-    &shaderScreen
+    &shaderScreen,
+    &mingkwaiScreen
 };
 
 int main(void) {
