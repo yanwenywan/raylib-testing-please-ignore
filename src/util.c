@@ -38,3 +38,12 @@ Vector2 getMousePositionInvertedY() {
 Vector2 getScreenSize() {
     return (Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()};
 }
+
+Rectangle rectFromVecVec(Vector2 xy, Vector2 wh) {
+    return (Rectangle){ xy.x, xy.y, wh.x, wh.y };
+}
+
+bool checkRectInRect(Rectangle a, Rectangle b) {
+    return a.x >= b.x && a.x + a.width <= b.x + b.width 
+        && a.y >= b.y && a.y + a.height <= b.y + b.height;
+}

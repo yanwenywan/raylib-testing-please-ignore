@@ -29,3 +29,12 @@ Vector2 getMousePositionInvertedY();
  */
 Vector2 getScreenSize();
 
+/**
+ * Converts a pair of vec2s into x, y, w, h for a rect
+ */
+Rectangle rectFromVecVec(Vector2 xy, Vector2 wh);
+
+/**
+ * Checks if a is wholly contained inside b
+ */
+bool checkRectInRect(Rectangle a, Rectangle b);

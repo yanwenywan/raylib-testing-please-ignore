@@ -12,3 +12,4 @@
 #define FONT_SIZE 12
 #define LETTER_SPACING 2            // gap between glyphs
 #define LINE_SPACING 4              // gap between lines (end to start)
+#define MARGIN 30
