@@ -19,9 +19,32 @@ typedef struct {
     
     Page openPage;
     const Entry* focusedEntry;
-    /** Buffer of typed characters: top, bottom */
-    char keyBuffer[2];
+    char keyBuffer[2];  // buffer of typed characters: top and bottom
+    char focusedKey;  // 0 or 1 for top or bottom
 
     Font typeFont;
 } MingkwaiState;
 
+typedef enum {
+    KTOP = 0,
+    KBOTTOM
+} MingkwaiKeySection;
+
+/**
+ * Call when a key from the top or bottom row is pressed, will place it into
+ * the active buffer.
+ * If the TOP is pressed and focus is at the top, moves focus to the bottom.
+ * If focus is at the bottom, do nothing.
+ */
+void ming_keyPressed(char key, MingkwaiKeySection section);
+
+/**
+ * Call when the selector keys 1-8 are pressed. Expects ONE-INDEXED number, so
+ * 1-8 
+ */
+void ming_selectorPressed(int index);
+
+/**
+ * Clears the buffer without typing anything
+ */
+void ming_clearBuffer();

@@ -1,17 +1,25 @@
 #include "mingui.h"
 #include "constants.h"
+#include "mingkwai/font.h"
+#include "mingkwai/loader.h"
+#include "mingkwai/mingkwai.h"
+#include "mingkwai/page.h"
 #include "raylib.h"
 #include "util.h"
 #include "components/button.h"
 #include <string.h>
 
-#define VIEWFINDER_HEIGHT 120
-#define KEY_SIZE 64
-#define KEY_GAP 8
-#define KEY_GROUP_GAP 24
+#define VIEWFINDER_SPACING 80
+#define VIEWFINDER_HEIGHT 140
+#define KEY_SIZE 56
+#define KEY_GAP 6
+#define KEY_GROUP_GAP 20
+
+#define VIEWFINDER_COLOR 0xe3d19dff  // beige-ish
 
 static const char* topKeyRows[] = { "QqwertyuiopP", "AasdfghjklLK", "XZzxcvbnmMNB" };
 static const char* bottomKeyRows[] = { "WQqwertyuiopPO", "SAasdfghjklLKJ" };
+static const char* numberKeyRows = "87651234";
 
 typedef struct {
     Rectangle rect;
@@ -19,13 +27,12 @@ typedef struct {
     ButtonState state;
 } Key;
 
-typedef enum {
-    K1 = 0,
-    K2
-} KeySelection;
 
+void drawViewfinder(const Entry* entry);
+void drawKeyBuffer(const MingkwaiState* state);
 
-void updateKeyboard(Key* keys, const int numKeys, KeySelection topOrBottom);
+void updateKeyboard(Key* keys, const int numKeys, MingkwaiKeySection topOrBottom);
+void updateOptionKeys();
 void drawKeyboard(Key* keys, const int numKeys, Color baseColor);
 void initKeyboard();
 void placeKeyRow(Key* keys, const char* values, float rowY);
@@ -34,6 +41,7 @@ void placeKeyRow(Key* keys, const char* values, float rowY);
 static Camera2D uiCamera;
 static Key topKeys[TOP_KEYS];
 static Key bottomKeys[BOTTOM_KEYS-1];
+static Key optionKeys[OPTIONS_COUNT];
 
 
 void mingUi_init() {
@@ -41,18 +49,19 @@ void mingUi_init() {
     initKeyboard();
 }
 
-void mingUi_update([[maybe_unused]] MingkwaiState *state) {
+void mingUi_update([[maybe_unused]] MingkwaiState* state) {
     if (IsWindowResized()) {
         uiCamera.zoom = calculateScreenZoomMin(UI_SCALE_W, UI_SCALE_H);
         uiCamera.offset = calculteScreenResizeOffset(UI_SCALE_W, UI_SCALE_H);
     }
 
-    updateKeyboard(topKeys, TOP_KEYS, K1);
-    updateKeyboard(bottomKeys, BOTTOM_KEYS, K2);
+    updateKeyboard(topKeys, TOP_KEYS, KTOP);
+    updateKeyboard(bottomKeys, BOTTOM_KEYS, KBOTTOM);
+    updateOptionKeys();
 }
 
-void mingUi_draw(MingkwaiState *state) {
-    BeginMode2D(uiCamera);
+void mingUi_draw(MingkwaiState* state) {
+    BeginMode2D(uiCamera); 
     
     BeginBlendMode(BLEND_ALPHA);
     // draw off the screen so on resize with different aspect ratio it looks ok
@@ -62,12 +71,20 @@ void mingUi_draw(MingkwaiState *state) {
 
     drawKeyboard(topKeys, TOP_KEYS, DARKBLUE);
     drawKeyboard(bottomKeys, BOTTOM_KEYS, DARKGREEN);
+    drawKeyboard(optionKeys, OPTIONS_COUNT, LIGHTGRAY);
+    drawViewfinder(state->focusedEntry);
+    drawKeyBuffer(state);
 
+    Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
     const char* stateInfo = TextFormat(
+        "Mouse on UI: (%.0f, %.0f)\n"
         "Cursor: (%d, %d)\n"
-        "Locked: %d",
+        "Locked: %d\n"
+        "Focused entry: %X",
+        mouse.x, mouse.y,
         (int)state->cursor.loc.x, (int)state->cursor.loc.y,
-        state->lockedOnCursor
+        state->lockedOnCursor,
+        state->focusedEntry
     );
     DrawText(stateInfo, 10, 10, 18, GREEN);
 
@@ -78,7 +95,119 @@ void mingUi_unload() {
     // nothing to do
 }
 
-void updateKeyboard(Key* keys, const int numKeys, KeySelection topOrBottom) {
+// =========================================
+
+void drawViewfinder(const Entry* entry) {
+    // background box for the viewfinder - i imagine there will be graphics
+    // someday, so these are programmer textures for now
+    const int bgWidth = KEY_SIZE * 2 + KEY_GAP;
+    Rectangle backgroundBoxRect = {
+        (float)UI_SCALE_W/2 - (float)bgWidth/2,
+        (float)UI_SCALE_H / 2 - (VIEWFINDER_HEIGHT - VIEWFINDER_SPACING),
+        bgWidth,
+        VIEWFINDER_HEIGHT
+    };
+    DrawRectangleRec(backgroundBoxRect, DARKGRAY);
+
+    // viewfinder box itself
+    const int viewfinderW = KEY_SIZE + KEY_GAP;
+    const int viewfinderH = backgroundBoxRect.height - 2*KEY_GAP;
+    const Color viewfinderCol = GetColor(VIEWFINDER_COLOR);  
+    Rectangle viewfinderRect = {
+        backgroundBoxRect.x + (backgroundBoxRect.width - viewfinderW) / 2,
+        backgroundBoxRect.y + KEY_GAP,
+        viewfinderW,
+        viewfinderH
+    };
+    DrawRectangleRec(viewfinderRect, viewfinderCol);
+
+    if (entry == nullptr) return;
+
+    /* Characters go
+     * 5 1
+     * 6 2
+     * 7 3
+     * 8 4
+     * (gap)
+     */
+    const int letterGap = 4;
+    const int letterSize = (viewfinderRect.width - 4*letterGap) / 2;
+    const int leftLetterPos = viewfinderRect.x + letterGap;
+    const int rightLetterPos = viewfinderRect.x + letterSize + 3*letterGap;
+    for (int row = 0; row < 4; row++) {
+        const Character* left = &entry->slot[4+row];
+        const Character* right = &entry->slot[row];
+        int yPos = viewfinderRect.y + letterGap + row*(letterSize + letterGap);
+
+        // draw glyphs
+        if (left->glyph != nullptr) {
+            Glyph leftGlyph = {(Vector2){leftLetterPos, yPos}, 
+                left->skew, left->glyph};
+            drawTypewriterGlyph(leftGlyph, letterSize, 0, BLACK);
+        }
+
+        if (right->glyph != nullptr) {
+            Glyph rightGlyph = {(Vector2){rightLetterPos, yPos}, 
+                right->skew, right->glyph};
+            drawTypewriterGlyph(rightGlyph, letterSize, 0, BLACK);
+        }
+
+        // draw number labels
+        const char* rightNum = TextFormat("%d", row+1);
+        const char* leftNum = TextFormat("%d", 4+row+1);
+        DrawText(rightNum,  rightLetterPos + letterSize + 2 * letterGap, yPos, 
+            letterSize/2, WHITE);
+        DrawText(leftNum,  leftLetterPos - 2 * letterGap - letterSize/2, yPos, 
+            letterSize/2, WHITE);
+    }
+}
+
+void drawKeyBuffer(const MingkwaiState* state) { 
+    // I love hard-coding UI values
+    const Vector2 backgroundBoxPos = {900, (float)UI_SCALE_H / 2 + KEY_GROUP_GAP}; 
+    const int backgroundHeight = 66;
+    const int padding = 8;
+    const int boxHeight = backgroundHeight - 2*padding;
+
+    // background box
+    DrawRectangle(backgroundBoxPos.x, backgroundBoxPos.y, 
+        2*boxHeight + 3*padding, backgroundHeight, DARKGRAY);
+    // viewfinder boxes
+    Rectangle k1Rect = {
+        backgroundBoxPos.x + padding, backgroundBoxPos.y + padding,
+        boxHeight, boxHeight
+    };
+    Rectangle k2Rect = {
+        backgroundBoxPos.x + padding + boxHeight + padding,
+        backgroundBoxPos.y + padding,
+        boxHeight, boxHeight
+    };
+    
+    DrawRectangleRec(k1Rect, GetColor(VIEWFINDER_COLOR));
+    DrawRectangleRec(k2Rect, GetColor(VIEWFINDER_COLOR));
+
+    char text[2] = {0};  // buffer to store the one character
+    text[0] = state->keyBuffer[0];
+    if (text[0] != 0) {
+        drawTypewriterText(text, (Vector2){k1Rect.x + padding, k1Rect.y + padding}, 
+            boxHeight - 2*padding, 0, BLACK);
+    }
+    text[0] = state->keyBuffer[1];
+    if (text[0] != 0) {
+        drawTypewriterText(text, (Vector2){k2Rect.x + padding, k2Rect.y + padding}, 
+            boxHeight - 2*padding, 0, BLACK);
+    }
+
+    if (state->focusedKey == 0) {
+        DrawRectangleLinesEx(k1Rect, 3, RED);
+    } else {
+        DrawRectangleLinesEx(k2Rect, 3, RED);
+    }
+}
+
+// =========================================
+
+void updateKeyboard(Key* keys, const int numKeys, MingkwaiKeySection topOrBottom) {
     Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
     int button = MOUSE_BUTTON_LEFT;
     for (int i = 0; i < numKeys; i++) {
@@ -92,7 +221,26 @@ void updateKeyboard(Key* keys, const int numKeys, KeySelection topOrBottom) {
         }
 
         if (IsMouseButtonReleased(button) && colliding) {
-            TraceLog(LOG_INFO, "Pressed: %c", keys[i].value);
+            ming_keyPressed(keys[i].value, topOrBottom);
+        }
+    }
+}
+
+void updateOptionKeys() {
+    Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
+    int button = MOUSE_BUTTON_LEFT;
+    for (int i = 0; i < OPTIONS_COUNT; i++) {
+        bool colliding = CheckCollisionPointRec(mouse, optionKeys[i].rect);
+
+        if (IsMouseButtonUp(button)) {
+            optionKeys[i].state = colliding ? B_HOVER : B_NONE;
+        }
+        else if (IsMouseButtonDown(button) && colliding) {
+            optionKeys[i].state = B_PRESSED;
+        }
+
+        if (IsMouseButtonReleased(button) && colliding) {
+            ming_selectorPressed(optionKeys[i].value - '0');
         }
     }
 }
@@ -113,20 +261,22 @@ void drawKeyboard(Key* keys, const int numKeys, Color baseColor) {
         Rectangle rect = keys[i].rect;
         keyLabel[0] = keys[i].value;
         DrawRectangleRec(rect, color);
-        DrawText(keyLabel, rect.x+4, rect.y+4, 24, WHITE);
+        DrawText(keyLabel, rect.x+4, rect.y+4, 24, 
+            ColorIsEqual(LIGHTGRAY, baseColor) ? BLACK :WHITE);
     }
 }
 
 void initKeyboard() {
     const int topRowCount = 3;
     const int bottomRowCount = 2;
-    const int rowCount = topRowCount + bottomRowCount;
+    const int numbersRowCount = 1;
+    const int rowCount = topRowCount + bottomRowCount + numbersRowCount;
     const float keyboardHeight = rowCount * KEY_SIZE + 
         (rowCount - 2) * KEY_GAP + KEY_GROUP_GAP;
     const float halfHeight = UI_SCALE_H / 2.0f;
 
-    float rowY = halfHeight + VIEWFINDER_HEIGHT + 
-        (halfHeight - VIEWFINDER_HEIGHT - keyboardHeight) / 2.0f;
+    float rowY = halfHeight + VIEWFINDER_SPACING + 
+        (halfHeight - VIEWFINDER_SPACING - keyboardHeight) / 2.0f;
 
     for (int row = 0; row < topRowCount; row++) {
         placeKeyRow(&topKeys[row * 12], topKeyRows[row], rowY);
@@ -139,6 +289,10 @@ void initKeyboard() {
         placeKeyRow(&bottomKeys[row * 14], bottomKeyRows[row], rowY);
         rowY += KEY_SIZE + KEY_GAP;
     }
+
+    rowY += KEY_GROUP_GAP - KEY_GAP;
+
+    placeKeyRow(optionKeys, numberKeyRows, rowY);
 }
 
 void placeKeyRow(Key* keys, const char* values, float rowY) {

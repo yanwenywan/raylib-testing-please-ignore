@@ -93,8 +93,11 @@ void loadDictionary(const char *path) {
 const Entry* searchDictionary(char top, char bottom) {
     int topIdx = topCharToIndex(top);
     int bottomIdx = bottomCharToIndex(bottom);
-    if (topIdx == -1 || bottomIdx == -1) {
+    if (topIdx == -1) {
         return nullptr;
+    }
+    if (bottomIdx == -1) {
+        bottomIdx = BOTTOM_KEYS - 1;  // key no 29 / L
     }
     return &entries[entryIndexMapping[topIdx][bottomIdx]];
 }

@@ -11,7 +11,8 @@
 #include "stb_ds.h"
 #include "util.h"
 
-void setEntryFromBuffer();
+const Entry* getEntryFromBuffer();
+void writeGlyph(int idx);
 
 static MingkwaiState state = {0};
 
@@ -39,6 +40,7 @@ void ming_init() {
     
     state.openPage = (Page){};
     state.focusedEntry = nullptr;
+    state.focusedKey = 0;
 
     state.typeFont = LoadFontEx(ASSETS "data/kinghwa.ttf", FONT_SIZE, NULL, 65536);
 
@@ -55,9 +57,7 @@ void ming_update([[maybe_unused]] float dt) {
     
     if (!mingkwaiScreen.loaded) return;
 
-    Page* page = &state.openPage;
-
-    setEntryFromBuffer();
+    state.focusedEntry = getEntryFromBuffer();
 
     updateCursor(&state.cursor);
     
@@ -65,16 +65,6 @@ void ming_update([[maybe_unused]] float dt) {
         centreCameraOnCursor(&state.camera, &state.cursor);
     }
 
-    if (IsKeyPressed(KEY_D)) {  // TODO: TEMP
-        Glyph g = {
-            state.cursor.loc,
-            SKEW_NONE,
-            "試"
-        };
-        arrput(page->glyphList, g);
-        moveCursor(&state.cursor);
-    }
-    
     mingUi_update(&state);
 }
 
@@ -109,11 +99,53 @@ void ming_unload() {
     unloadTypewriterFont();
 }
 
+void ming_keyPressed(char key, MingkwaiKeySection section) {
+    state.keyBuffer[section] = key;
+    if (section == KTOP && state.focusedKey == 0) {
+        state.focusedKey = 1;
+    }
+}
+
+void ming_selectorPressed(int index) {
+    if (index < 1 || index > 8 
+            || state.focusedEntry->slot[index-1].glyph == nullptr) {
+        return;
+    }
+    if (!state.cursor.typeable) {
+        return;
+    }
+
+    writeGlyph(index - 1);
+
+    moveCursor(&state.cursor);
+}
+
+void ming_clearBuffer() {
+    state.keyBuffer[0] = 0;
+    state.keyBuffer[1] = 0;
+    state.focusedKey = 0;
+}
+
+// ===============================
 
 /** Retrieves the entry from the chars in the buffer - returns null if invalid */
-void setEntryFromBuffer() {
+const Entry* getEntryFromBuffer() {
     // it seems mingkwai.atelier-anchor defaults to 亻 and nothing
     char top = state.keyBuffer[0] == 0 ? 'y' : state.keyBuffer[0];
     char bottom = state.keyBuffer[1];
-    state.focusedEntry = searchDictionary(top, bottom);
+    return searchDictionary(top, bottom);
+}
+
+/** 
+ * Called by the selectorPressed to create a glyph object on the page.
+ * - does not check idx for bounds
+ * - does not check a glyph exists at idx of the focused entry (check beforehand)
+ * Will then move the cursor down, and clear the key buffer
+ */
+void writeGlyph(int idx) {
+    Character character = state.focusedEntry->slot[idx];
+    Glyph glyph = { state.cursor.loc, character.skew, character.glyph };
+    arrput(state.openPage.glyphList, glyph);
+
+    ming_clearBuffer();
 }

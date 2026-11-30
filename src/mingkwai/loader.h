@@ -11,6 +11,9 @@ typedef struct s_character {
 
 /**
  * One entry of up to 8 possible inputs
+ * 
+ * Contains an array of eight Character (skew, const char* glyph) slots,
+ * which can be null.
  */
 typedef struct s_entry {
     Character slot[8];
