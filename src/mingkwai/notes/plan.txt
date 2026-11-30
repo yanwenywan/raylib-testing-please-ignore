@@ -1,0 +1,82 @@
+MINGKWAI TYPEWRITER
+
+Mingkwai typewriter simulation in raylib
+
+https://mingkwai-typewriter.fandom.com/wiki/Characters_Table
+https://mingkwai-typewriter.fandom.com/wiki/Keyboard
+
+UI: need a ui width, ui height
+
+PAPER
+
+- A4 paper, square cursor /
+- should be a size in points - we can pretend to have a page there and a background /
+- gridless, but a soft grid on the select cursor so it moves down by intervals /
+- user should be able to scroll and pan and hotkey to recentre back on the cursor
+- arrow keys to move between spaces on the grid - automatic moving too, see TYPING /
+    - cursor can move too close to the edge of a page, it should turn red, and not permit typing /
+        - TODO proper cursor graphic
+    - cursor should not be able to move signifcantly off a page
+    - home and end to move to the start and end of a column /
+    - shift arrow keys to move to the extremes (row/coln) in any direction, grid aligned /
+    [o] movement should be smooth
+    [o] a free move mode [note optional means optional]
+- world coordinates should be point based, i.e. if the cursor is 12 units, that's 12 pt /
+
+    STRUCTURE
+
+- need to display x character at y position
+    - do not display when struct is outside of page (simple: when pos is outside a page plus a buffer i.e. the width of the character)
+- a character can be a struct Glyph { Vector2 position, char* glyph, Skew skew }
+    - where pos is relative to the page, paper begins at {0, 0}
+    - where skew is a position skew, e.g. NONE, LEFT, RIGHT, TOP, BOTTOM that affects how the characeter is rendered
+        - let's let be a char type so it can be saved directly as a char
+    - left-components like 釒 do not need skew
+- unicode characters, but this does include components which skew left/right etc like a right leaning 青 which needs to be handled
+- can store this just in an arraylist, and draw that every time 
+
+TYPING
+
+- once a mingkwai glyph is typed, move to the next space down as per spacing rules
+- manual carraige return: automatically return to the top of the page on the next line
+    [o] remember where the user started typnig from and return to that
+
+    ERASING
+
+two ideas
+1. eraser is a small box at the centre of the cursor (like 1/3 the width height). 
+    - All glyphs colliding with that box are removed from the list
+2. eraser is a "whiteout" box (maybe same size, larger than cursor)
+    - extra Glyph where we overload Skew to e.g. have ERASE, and draw a white box over the characeter. 
+- BACKSPACE: move the cursor back ONLY, wrapping if necessary
+    - [o] configure backspace to be a delete and move
+- DELETE: erase and do not move cursor
+
+    CHARACTERS
+
+- need to figure out how mingkwai works
+- need some kind of mapping, probably claude generated
+
+SAVING
+
+- file picker innit
+    - 255 char limit, probably done by the file picker
+- raw data: probably as a csv/list of glyph,x,y,skew
+    - .mingkwai ?
+    [o] save multiple pages per txt
+- export: draw to a render texture and png it
+    - file picker
+
+OPENING
+
+- file picker innit
+- read in paper and render
+
+EXTENSIONS
+
+[o] sound
+[o] rebind keys and configs 
+[o] multiple pages and projects 
+[o] dialogue for hand-writing a character in
+[o] page colours
+[o] undo/redo
