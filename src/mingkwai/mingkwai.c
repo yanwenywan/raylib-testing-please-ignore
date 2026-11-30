@@ -2,24 +2,16 @@
 #include "constants.h"
 #include "cursor.h"
 #include "global.h"
+#include "mingkwai/loader.h"
 #include "mingutils.h"
 #include "page.h"
 #include "raylib.h"
 #include "stb_ds.h"
 #include "util.h"
 
-typedef struct s_state {
-    Cursor cursor;
-    bool lockedOnCursor;
-    Camera2D camera;
-    Page openPage;
-} State;
-State state = {0};
+static MingkwaiState state = {0};
 
-// starting world width and height in pt (world coords) - no plan to dynamic
-// scale
-static const int startingWorldW = 320;
-static const int startingWorldH = 200;
+static MingkwaiUi uiState = {0};
 
 Screen mingkwaiScreen = {
     &ming_init,
@@ -31,17 +23,21 @@ Screen mingkwaiScreen = {
 
 
 void ming_init() {
+    loadDictionary(ASSETS "data/mingkwai.tsv");
+    
     state.cursor = (Cursor){pageStartLoc(), true};
     state.lockedOnCursor = true;
     state.camera = (Camera2D){
         {0, 0},
         {0, 0},
         0.0f,
-        calculateScreenZoom(startingWorldW, startingWorldH)
+        calculateScreenZoom(DEFAULT_WORLD_W, DEFAULT_WORLD_H)
     };
     state.openPage = (Page){};
 
     centreCameraOnCursor(&state.camera, &state.cursor);
+
+    uiState.camera = initialiseScaledCamera(UI_SCALE_W, UI_SCALE_H);
 }
 
 void ming_update([[maybe_unused]] float dt) {
@@ -49,6 +45,10 @@ void ming_update([[maybe_unused]] float dt) {
     if (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_ESCAPE)) {
         changeScreen(MENU_SCREEN);
     }
+    if (IsWindowResized()) {
+        uiState.camera.zoom = calculateScreenZoom(UI_SCALE_W, UI_SCALE_H);
+    }
+    
     if (!mingkwaiScreen.loaded) return;
 
     updateCursor(&state.cursor);
@@ -70,18 +70,22 @@ void ming_draw() {
             drawCursor(&state.cursor);
         EndMode2D();
 
-        const char* stateInfo = TextFormat(
-            "Cursor: (%d, %d)\n"
-            "Locked: %d",
-            (int)state.cursor.loc.x, (int)state.cursor.loc.y,
-            state.lockedOnCursor
-        );
-        DrawText(stateInfo, 10, 10, 18, GREEN);
+        BeginMode2D(uiState.camera);
+            const char* stateInfo = TextFormat(
+                "Cursor: (%d, %d)\n"
+                "Locked: %d",
+                (int)state.cursor.loc.x, (int)state.cursor.loc.y,
+                state.lockedOnCursor
+            );
+            DrawText(stateInfo, 10, 10, 18, GREEN);
+        EndMode2D();
     EndDrawing();
 }
 
 void ming_unload() {
+    unloadDictionary();
     arrfree(state.openPage.glyphList);
-    state = (State){0};
+    state = (MingkwaiState){0};
+    uiState = (MingkwaiUi){0};
 }
 

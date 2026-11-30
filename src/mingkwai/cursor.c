@@ -9,7 +9,7 @@ void centreCameraOnCursor(Camera2D *camera, Cursor *cursor) {
     camera->target.x += (float) FONT_SIZE / 2;
     camera->target.y += (float) FONT_SIZE / 2;
 
-    camera->offset = (Vector2){ GetRenderWidth()/2.0f, GetRenderHeight()/2.0f };
+    camera->offset = (Vector2){ GetRenderWidth()/2.0f, GetRenderHeight()*0.25f };
 }
 
 void updateCursor(Cursor *cursor) {

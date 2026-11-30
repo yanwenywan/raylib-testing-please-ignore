@@ -9,6 +9,10 @@ typedef struct s_cursor {
     bool typeable;
 } Cursor;
 
+/**
+ * Because we need to draw the keyboard, this vertically centres the camera s.t.
+ * the cursor is at the top 1/4 of the screen
+ */
 void centreCameraOnCursor(Camera2D* camera, Cursor* cursor);
 void updateCursor(Cursor* cursor);
 void drawCursor(Cursor* cursor);

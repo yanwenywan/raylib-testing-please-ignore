@@ -25,6 +25,7 @@ typedef struct s_glyph {
     const char* glyph;
 } Glyph;
 
+
 /**
  * One A4 page of mingkwai text
  */
