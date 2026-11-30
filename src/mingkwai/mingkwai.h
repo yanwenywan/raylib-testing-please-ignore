@@ -20,6 +20,3 @@ typedef struct {
     char keyBuffer[2];
 } MingkwaiState;
 
-typedef struct {
-    Camera2D camera;
-} MingkwaiUi;

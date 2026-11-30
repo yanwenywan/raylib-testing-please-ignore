@@ -4,9 +4,21 @@
 
 /**
  * Given a camera with a world width and height, reeturn the necessary zoom to
- * fit it to the screen
+ * fit it to the screen, cropping so the ui fits the entire screen
  */
 float calculateScreenZoom(int worldWidth, int worldHeight); 
+
+/**
+ * Given a camera with a world width and height, reeturn the necessary zoom to
+ * fit it to the screen, without cropping
+ */
+float calculateScreenZoomMin(int worldWidth, int worldHeight); 
+
+/**
+ * Calcuate the offset required to keep the UI centred when calculateScreenZoomMin
+ * is used
+ */
+Vector2 calculteScreenResizeOffset(int worldWidth, int worldHeight);
 
 /**
  * Creates a camera2d scaled so that the world fits the screen
