@@ -16,6 +16,8 @@ typedef struct s_cursor {
 void centreCameraOnCursor(Camera2D* camera, Cursor* cursor);
 void updateCursor(Cursor* cursor);
 void drawCursor(Cursor* cursor);
+/** Moves the cursor automatically down after being typed */
+void moveCursor(Cursor* cursor);
 
 void handleLineWrapMovements(Cursor* cursor, int vertDistance, int horizDistance);
 

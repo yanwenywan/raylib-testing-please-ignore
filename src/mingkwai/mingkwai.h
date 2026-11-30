@@ -1,5 +1,6 @@
 #pragma once
 #include "global.h"
+#include "mingkwai/loader.h"
 #include "raylib.h"
 #include "cursor.h"
 #include "page.h"
@@ -15,8 +16,12 @@ typedef struct {
     Cursor cursor;
     bool lockedOnCursor;
     Camera2D camera;
+    
     Page openPage;
+    const Entry* focusedEntry;
     /** Buffer of typed characters: top, bottom */
     char keyBuffer[2];
+
+    Font typeFont;
 } MingkwaiState;
 

@@ -51,6 +51,11 @@ void drawCursor(Cursor *cursor) {
     );
 }
 
+void moveCursor(Cursor *cursor) {
+    // use naive impl for now
+    cursor->loc.y += FONT_SIZE + LETTER_SPACING;
+}
+
 /** Handles backspace and enter */
 void handleLineWrapMovements(Cursor* cursor, int vertDistance, int horizDistance) {
     Vector2 pageStart = pageStartLoc();

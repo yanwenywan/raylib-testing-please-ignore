@@ -24,6 +24,7 @@ typedef enum {
     K2
 } KeySelection;
 
+
 void updateKeyboard(Key* keys, const int numKeys, KeySelection topOrBottom);
 void drawKeyboard(Key* keys, const int numKeys, Color baseColor);
 void initKeyboard();
