@@ -101,7 +101,7 @@ top	bottom	slot	skew	text
 1-12	5-8	8	NONE	嚚
 1-12	L	1	LEFT	口
 1-12	L	2	LEFT	足
-1-12	L	3	NONE	阝
+1-12	L	3	LEFT	阝
 1-12	4-7	1	NONE	叩
 1-12	4-7	2	NONE	吊
 1-12	4-7	3	NONE	蹄
@@ -1155,7 +1155,7 @@ top	bottom	slot	skew	text
 1-7	5-8	6	NONE	仔
 1-7	5-8	7	NONE	俘
 1-7	5-8	8	NONE	俐
-1-7	L	1	NONE	亻
+1-7	L	1	LEFT	亻
 1-7	4-7	1	NONE	作
 1-7	4-7	2	NONE	仲
 1-7	4-7	3	NONE	伸
@@ -1376,8 +1376,8 @@ top	bottom	slot	skew	text
 1-6	5-8	4	NONE	𢗊
 1-6	5-8	7	RIGHT	含
 1-6	5-8	8	RIGHT	金
-1-6	L	1	NONE	釒
-1-6	L	2	NONE	飠
+1-6	L	1	LEFT	釒
+1-6	L	2	LEFT	飠
 1-6	4-7	1	NONE	今
 1-6	4-7	2	NONE	介
 1-6	4-7	3	NONE	命
@@ -2214,7 +2214,7 @@ top	bottom	slot	skew	text
 1-2	5-8	6	NONE	捨
 1-2	5-8	7	NONE	拈
 1-2	5-8	8	NONE	拓
-1-2	L	1	NONE	扌
+1-2	L	1	LEFT	扌
 1-2	4-7	1	NONE	折
 1-2	4-7	2	NONE	拆
 1-2	4-7	3	NONE	抑
@@ -2440,7 +2440,7 @@ top	bottom	slot	skew	text
 1-1	5-8	7	NONE	懵
 1-1	5-8	8	RIGHT	相
 1-1	L	1	LEFT	木
-1-1	L	5	NONE	忄
+1-1	L	5	LEFT	忄
 1-1	4-7	1	NONE	析
 1-1	4-7	2	NONE	棉
 1-1	4-7	3	NONE	榨
@@ -3548,7 +3548,7 @@ top	bottom	slot	skew	text
 2-8	5-8	6	NONE	孓
 2-8	5-8	7	NONE	刴
 2-8	5-8	8	NONE	剟
-2-8	L	1	NONE	阝
+2-8	L	1	LEFT	阝
 2-8	L	2	LEFT	子
 2-8	L	3	LEFT	風
 2-8	4-7	1	NONE	矜
@@ -6152,7 +6152,7 @@ top	bottom	slot	skew	text
 3-8	5-8	7	NONE	怠
 3-8	5-8	8	NONE	畚
 3-8	L	1	LEFT	女
-3-8	L	5	NONE	糹
+3-8	L	5	LEFT	糹
 3-8	4-7	1	NONE	婦
 3-8	4-7	2	NONE	姊
 3-8	4-7	3	NONE	帑
@@ -6378,7 +6378,7 @@ top	bottom	slot	skew	text
 3-7	5-8	7	NONE	懲
 3-7	5-8	8	NONE	愆
 3-7	L	1	LEFT	彳
-3-7	L	2	NONE	犭
+3-7	L	2	LEFT	犭
 3-7	L	3	LEFT	白
 3-7	L	4	LEFT	血
 3-7	L	5	LEFT	鳥
@@ -7028,7 +7028,7 @@ top	bottom	slot	skew	text
 3-4	5-8	6	NONE	袤
 3-4	5-8	7	RIGHT	哀
 3-4	5-8	8	RIGHT	衰
-3-4	L	1	NONE	訁
+3-4	L	1	LEFT	訁
 3-4	4-7	1	NONE	市
 3-4	4-7	2	RIGHT	市
 3-4	4-7	3	NONE	訴
@@ -7253,8 +7253,8 @@ top	bottom	slot	skew	text
 3-3	5-8	6	NONE	頦
 3-3	5-8	7	NONE	旟
 3-3	5-8	8	NONE	旃
-3-3	L	1	NONE	礻
-3-3	L	2	NONE	衤
+3-3	L	1	LEFT	礻
+3-3	L	2	LEFT	衤
 3-3	L	3	LEFT	立
 3-3	L	4	LEFT	文
 3-3	L	5	LEFT	音
@@ -7690,7 +7690,7 @@ top	bottom	slot	skew	text
 3-1	5-8	6	NONE	泡
 3-1	5-8	7	NONE	淹
 3-1	5-8	8	NONE	灑
-3-1	L	1	NONE	氵
+3-1	L	1	LEFT	氵
 3-1	4-7	1	NONE	漸
 3-1	4-7	2	NONE	涕
 3-1	4-7	3	NONE	沸
