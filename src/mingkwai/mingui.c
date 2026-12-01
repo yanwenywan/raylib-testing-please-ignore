@@ -27,7 +27,6 @@ typedef struct {
     ButtonState state;
 } Key;
 
-
 void drawViewfinder(const Entry* entry);
 void drawKeyBuffer(const MingkwaiState* state);
 
@@ -198,14 +197,16 @@ void drawKeyBuffer(const MingkwaiState* state) {
             boxHeight - 2*padding, 0, BLACK);
     }
 
-    if (state->focusedKey == 0) {
+    bool topFocused = state->focusedKey == 0 != state->focusInverted;
+
+    if (topFocused) {
         DrawRectangleLinesEx(k1Rect, 3, RED);
     } else {
         DrawRectangleLinesEx(k2Rect, 3, RED);
     }
 }
 
-// =========================================
+// ==private================================
 
 void updateKeyboard(Key* keys, const int numKeys, MingkwaiKeySection topOrBottom) {
     Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);

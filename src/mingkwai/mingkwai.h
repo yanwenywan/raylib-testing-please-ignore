@@ -14,15 +14,17 @@ void ming_unload();
 
 typedef struct {
     Cursor cursor;
-    bool lockedOnCursor;
     Camera2D camera;
+    
+    Font typeFont;
     
     Page openPage;
     const Entry* focusedEntry;
     char keyBuffer[2];  // buffer of typed characters: top and bottom
     char focusedKey;  // 0 or 1 for top or bottom
-
-    Font typeFont;
+    
+    bool lockedOnCursor;  // whether or not the camera should follow the cursor
+    bool focusInverted;  // if the focus should be inverted from the focused key
 } MingkwaiState;
 
 typedef enum {

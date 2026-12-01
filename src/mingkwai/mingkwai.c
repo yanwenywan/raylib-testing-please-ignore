@@ -4,6 +4,7 @@
 #include "global.h"
 #include "loader.h"
 #include "mingkwai/font.h"
+#include "mingkwai/keyboard.h"
 #include "mingui.h"
 #include "mingutils.h"
 #include "page.h"
@@ -65,6 +66,7 @@ void ming_update([[maybe_unused]] float dt) {
         centreCameraOnCursor(&state.camera, &state.cursor);
     }
 
+    handleKeyInput(&state);
     mingUi_update(&state);
 }
 
