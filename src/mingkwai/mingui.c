@@ -197,7 +197,7 @@ void drawKeyBuffer(const MingkwaiState* state) {
             boxHeight - 2*padding, 0, BLACK);
     }
 
-    bool topFocused = state->focusedKey == 0 != state->focusInverted;
+    bool topFocused = (state->focusedKey == 0) != state->focusInverted;
 
     if (topFocused) {
         DrawRectangleLinesEx(k1Rect, 3, RED);
