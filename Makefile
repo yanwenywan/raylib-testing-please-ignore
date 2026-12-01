@@ -34,7 +34,7 @@ ifeq ($(PLATFORM_OS),WINDOWS)
     LDLIBS := -lopengl32 -lgdi32 -lwinmm
 else ifeq ($(PLATFORM_OS),OSX)
     CC     := clang
-    LDLIBS := -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio
+    LDLIBS := -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio -framework QuartzCore
 else
     CC     := gcc
     LDLIBS := -lGL -lm -lpthread -ldl -lrt -lX11
