@@ -9,6 +9,7 @@
 typedef enum e_skew {
     SKEW_NONE = 'N',
     SKEW_LEFT = 'L',
+    SKEW_LEFTISH = 'l',  // for e.g. 亻 which are already left but not enough
     SKEW_RIGHT = 'R',
     SKEW_TOP = 'T',
     SKEW_BOTTOM = 'B'

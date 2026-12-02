@@ -1,6 +1,8 @@
 #include "font.h"
 
+#include "mingkwai/page.h"
 #include "raylib.h"
+#include "rlgl.h"
 #include "stb_ds.h"
 #include "stb_truetype.h"
 
@@ -18,6 +20,8 @@ typedef struct {
     int lastCodepoint;
 } FontChunk;
 
+void drawTextWithSkew(Glyph glyph, int fontSize, Vector2 scale, Vector2 offset,
+    int spacing, Color tint);
 int* findFontCodepoints(const unsigned char* fileData);
 bool loadChunk(const unsigned char* fileData, int dataSize, 
     int* codepoints, int count);
@@ -27,6 +31,7 @@ float advanceGlyph(const Font* font, int codepoint, float fontSize);
 
 
 static FontChunk* fontChunks = nullptr;  // stb arraylist
+static RenderTexture tempSkewTexture;
 
 
 bool loadTypewriterFont(const char *path) {
@@ -59,6 +64,8 @@ bool loadTypewriterFont(const char *path) {
 
     arrfree(allCodepoints);
     UnloadFileData(data);
+    
+    tempSkewTexture = LoadRenderTextureEx(FONT_PX, FONT_PX, BLEND_ALPHA);
 
     // if failed to load
     if (!allLoaded) unloadTypewriterFont();
@@ -73,6 +80,7 @@ void unloadTypewriterFont() {
         UnloadFont(fontChunks[chunk].font);
     }
     arrfree(fontChunks);
+    UnloadRenderTexture(tempSkewTexture);
 }
 
 /**
@@ -114,7 +122,33 @@ void drawTypewriterText(const char *text, Vector2 position, float fontSize,
  * Draws a mingkwai glyph object
  */
 void drawTypewriterGlyph(Glyph glyph, float fontSize, float spacing, Color tint) {
-    drawTypewriterText(glyph.glyph, glyph.pos, fontSize, spacing, tint);
+    Vector2 skewScale = {0};
+    Vector2 skewOffset = {0};
+    switch (glyph.skew) {
+        case SKEW_NONE:
+            drawTypewriterText(glyph.glyph, glyph.pos, fontSize, spacing, tint);
+            return;
+        case SKEW_LEFT:
+            skewScale = (Vector2){0.5, 1};
+            break;
+        case SKEW_LEFTISH:
+            skewScale = (Vector2){0.7, 1};
+            break;
+        case SKEW_RIGHT:
+            skewScale = (Vector2){0.6, 1};
+            // the offset needs to account for the scale
+            skewOffset = (Vector2){(0.4/0.6)*fontSize, 0};
+            break;
+        case SKEW_TOP:
+            skewScale = (Vector2){1, 0.5};
+            break;
+        case SKEW_BOTTOM:
+            skewScale = (Vector2){1, 0.5};
+            skewOffset = (Vector2){0, (0.5/0.5)*fontSize};
+            break;
+    }
+
+    drawTextWithSkew(glyph, fontSize, skewScale, skewOffset, spacing, tint);
 }
 
 /**
@@ -127,6 +161,23 @@ void drawCodepoint(int codepoint, Vector2 position, float fontSize, Color tint) 
     }
 }
 
+// ===================================================
+
+/**
+ * Draws a glyph with a custom x scale and y scale
+ * This lets us draw skewed characters using a custom transformation matrix
+ * 
+ * scale: the scale of the character to use, e.g. RIGHT: (0.6, 1)
+ * offset: where the character is drawn - e.g. RIGHT: (0.4*fontSize, 0)
+ */
+void drawTextWithSkew(Glyph glyph, int fontSize, Vector2 scale, Vector2 offset,
+                      int spacing, Color tint) {
+    rlPushMatrix();
+    rlTranslatef(glyph.pos.x, glyph.pos.y, 0.0f);
+    rlScalef(scale.x, scale.y, 1.0f);
+    drawTypewriterText(glyph.glyph, offset, fontSize, spacing, tint);
+    rlPopMatrix();
+}
 
 /** 
  * Returns every codepoint the font maps to a glyph, in ascending order, in

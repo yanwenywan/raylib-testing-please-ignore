@@ -101,7 +101,7 @@ top	bottom	slot	skew	text
 1-12	5-8	8	NONE	嚚
 1-12	L	1	LEFT	口
 1-12	L	2	LEFT	足
-1-12	L	3	LEFT	阝
+1-12	L	3	LEFTISH	阝
 1-12	4-7	1	NONE	叩
 1-12	4-7	2	NONE	吊
 1-12	4-7	3	NONE	蹄
@@ -547,8 +547,8 @@ top	bottom	slot	skew	text
 1-10	5-8	7	NONE	閟
 1-10	5-8	8	NONE	罳
 1-10	L	1	LEFT	田
-1-10	L	2	LEFT	网
-1-10	L	3	LEFT	門
+1-10	L	2	TOP	罒
+1-10	L	3	NONE	門
 1-10	4-7	1	NONE	界
 1-10	4-7	2	NONE	罪
 1-10	4-7	3	NONE	甲
@@ -742,7 +742,7 @@ top	bottom	slot	skew	text
 1-9	5-8	6	NONE	´
 1-9	5-8	7	NONE	˘
 1-9	5-8	8	NONE	¨
-1-9	L	1	LEFT	雨
+1-9	L	1	TOP	雨
 1-9	4-7	1	NONE	f
 1-9	4-7	2	NONE	F
 1-9	4-7	3	NONE	Ｆ
@@ -940,9 +940,9 @@ top	bottom	slot	skew	text
 1-8	5-8	4	NONE	愙
 1-8	5-8	5	NONE	窸
 1-8	5-8	8	NONE	窅
-1-8	L	1	LEFT	宀
-1-8	L	2	LEFT	穴
-1-8	L	3	LEFT	冖
+1-8	L	1	TOP	宀
+1-8	L	2	TOP	穴
+1-8	L	3	TOP	冖
 1-8	4-7	1	NONE	窄
 1-8	4-7	2	RIGHT	窄
 1-8	4-7	3	NONE	帘
@@ -1155,7 +1155,7 @@ top	bottom	slot	skew	text
 1-7	5-8	6	NONE	仔
 1-7	5-8	7	NONE	俘
 1-7	5-8	8	NONE	俐
-1-7	L	1	LEFT	亻
+1-7	L	1	LEFTISH	亻
 1-7	4-7	1	NONE	作
 1-7	4-7	2	NONE	仲
 1-7	4-7	3	NONE	伸
@@ -1376,8 +1376,8 @@ top	bottom	slot	skew	text
 1-6	5-8	4	NONE	𢗊
 1-6	5-8	7	RIGHT	含
 1-6	5-8	8	RIGHT	金
-1-6	L	1	LEFT	釒
-1-6	L	2	LEFT	飠
+1-6	L	1	LEFTISH	釒
+1-6	L	2	NONE	飠
 1-6	4-7	1	NONE	今
 1-6	4-7	2	NONE	介
 1-6	4-7	3	NONE	命
@@ -1577,7 +1577,7 @@ top	bottom	slot	skew	text
 1-5	4-8	6	NONE	簟
 1-5	4-8	7	NONE	簞
 1-5	4-8	8	NONE	篳
-1-5	L	1	LEFT	竹
+1-5	L	1	TOP	𥫗
 1-5	4-7	1	NONE	第
 1-5	4-7	2	NONE	笫
 1-5	4-7	3	NONE	節
@@ -1769,7 +1769,7 @@ top	bottom	slot	skew	text
 1-4	5-8	6	NONE	苹
 1-4	5-8	7	NONE	薜
 1-4	5-8	8	NONE	蘀
-1-4	L	1	LEFT	艸
+1-4	L	1	TOP	艹
 1-4	4-7	1	NONE	菲
 1-4	4-7	2	NONE	苐
 1-4	4-7	3	NONE	芾
@@ -1991,7 +1991,7 @@ top	bottom	slot	skew	text
 1-3	5-8	6	NONE	苾
 1-3	5-8	7	NONE	蘞
 1-3	5-8	8	NONE	茇
-1-3	L	1	LEFT	艸
+1-3	L	1	TOP	艹
 1-3	4-7	1	NONE	薪
 1-3	4-7	2	NONE	芹
 1-3	4-7	3	NONE	芥
@@ -2214,7 +2214,7 @@ top	bottom	slot	skew	text
 1-2	5-8	6	NONE	捨
 1-2	5-8	7	NONE	拈
 1-2	5-8	8	NONE	拓
-1-2	L	1	LEFT	扌
+1-2	L	1	LEFTISH	扌
 1-2	4-7	1	NONE	折
 1-2	4-7	2	NONE	拆
 1-2	4-7	3	NONE	抑
@@ -2440,7 +2440,7 @@ top	bottom	slot	skew	text
 1-1	5-8	7	NONE	懵
 1-1	5-8	8	RIGHT	相
 1-1	L	1	LEFT	木
-1-1	L	5	LEFT	忄
+1-1	L	5	LEFTISH	忄
 1-1	4-7	1	NONE	析
 1-1	4-7	2	NONE	棉
 1-1	4-7	3	NONE	榨
@@ -4203,7 +4203,7 @@ top	bottom	slot	skew	text
 2-5	L	1	LEFT	車
 2-5	L	2	LEFT	耒
 2-5	L	3	LEFT	麥
-2-5	L	4	LEFT	儿
+2-5	L	4	BOTTOM	儿
 2-5	4-7	1	NONE	幚
 2-5	4-7	2	NONE	斬
 2-5	4-7	3	NONE	鼒
@@ -6152,7 +6152,7 @@ top	bottom	slot	skew	text
 3-8	5-8	7	NONE	怠
 3-8	5-8	8	NONE	畚
 3-8	L	1	LEFT	女
-3-8	L	5	LEFT	糹
+3-8	L	5	LEFTISH	糹
 3-8	4-7	1	NONE	婦
 3-8	4-7	2	NONE	姊
 3-8	4-7	3	NONE	帑
@@ -6377,14 +6377,14 @@ top	bottom	slot	skew	text
 3-7	5-8	6	RIGHT	息
 3-7	5-8	7	NONE	懲
 3-7	5-8	8	NONE	愆
-3-7	L	1	LEFT	彳
-3-7	L	2	LEFT	犭
+3-7	L	1	LEFTISH	彳
+3-7	L	2	LEFTISH	犭
 3-7	L	3	LEFT	白
 3-7	L	4	LEFT	血
 3-7	L	5	LEFT	鳥
 3-7	L	6	LEFT	舟
 3-7	L	7	LEFT	鼻
-3-7	L	8	LEFT	辵
+3-7	L	8	NONE	辵
 3-7	4-7	1	NONE	卽
 3-7	4-7	2	NONE	師
 3-7	4-7	3	NONE	帥
@@ -6594,7 +6594,7 @@ top	bottom	slot	skew	text
 3-6	5-8	1	NONE	應
 3-6	5-8	2	NONE	廳
 3-6	5-8	6	NONE	う
-3-6	L	1	LEFT	广
+3-6	L	1	NONE	广
 3-6	4-7	1	NONE	席
 3-6	4-7	2	NONE	廝
 3-6	4-7	3	NONE	靡
@@ -6808,7 +6808,7 @@ top	bottom	slot	skew	text
 3-5	5-8	6	NONE	痻
 3-5	5-8	7	NONE	У
 3-5	5-8	8	NONE	у
-3-5	L	1	LEFT	疒
+3-5	L	1	NONE	疒
 3-5	4-7	1	NONE	疥
 3-5	4-7	2	NONE	疿
 3-5	4-7	3	NONE	痱
@@ -7028,7 +7028,7 @@ top	bottom	slot	skew	text
 3-4	5-8	6	NONE	袤
 3-4	5-8	7	RIGHT	哀
 3-4	5-8	8	RIGHT	衰
-3-4	L	1	LEFT	訁
+3-4	L	1	LEFTISH	訁
 3-4	4-7	1	NONE	市
 3-4	4-7	2	RIGHT	市
 3-4	4-7	3	NONE	訴
@@ -7466,7 +7466,7 @@ top	bottom	slot	skew	text
 3-2	5-8	6	NONE	恣
 3-2	5-8	7	NONE	忿
 3-2	5-8	8	NONE	慾
-3-2	L	1	LEFT	冫
+3-2	L	1	LEFTISH	冫
 3-2	L	2	LEFT	羊
 3-2	4-7	1	NONE	弟
 3-2	4-7	2	RIGHT	弟
@@ -7690,7 +7690,7 @@ top	bottom	slot	skew	text
 3-1	5-8	6	NONE	泡
 3-1	5-8	7	NONE	淹
 3-1	5-8	8	NONE	灑
-3-1	L	1	LEFT	氵
+3-1	L	1	LEFTISH	氵
 3-1	4-7	1	NONE	漸
 3-1	4-7	2	NONE	涕
 3-1	4-7	3	NONE	沸

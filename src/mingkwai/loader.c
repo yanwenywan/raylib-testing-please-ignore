@@ -208,6 +208,7 @@ void splitBufferOnTabs(char* buffer, char** fieldPointers, int maxFields) {
 Skew parseSkew(char* field) {
     Skew value;
     if (strcmp(field, "LEFT") == 0) value = SKEW_LEFT;
+    else if (strcmp(field, "LEFTISH") == 0) value = SKEW_LEFTISH;
     else if (strcmp(field, "RIGHT") == 0) value = SKEW_RIGHT;
     else if (strcmp(field, "TOP") == 0) value = SKEW_TOP;
     else if (strcmp(field, "BOTTOM") == 0) value = SKEW_BOTTOM;
