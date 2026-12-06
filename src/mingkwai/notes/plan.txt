@@ -12,10 +12,10 @@ TODO: mingkwai.tsv: it seems the radicals 亻釒 etc DO need a skew probably
 TODOS:
 - X esc to clear buffer
 - X skew rendering
-- graphics for keys
+- X graphics for keys
 - X keyboard handler for keyboard keys
     - X alt to switch focus
-- X erase with del
+- erase with del
 - mouse panning
 - save page
 - load page

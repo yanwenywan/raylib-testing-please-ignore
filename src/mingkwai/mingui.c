@@ -4,6 +4,7 @@
 #include "mingkwai/loader.h"
 #include "mingkwai/mingkwai.h"
 #include "mingkwai/page.h"
+#include "mingkwai/texture.h"
 #include "raylib.h"
 #include "util.h"
 #include "components/button.h"
@@ -25,6 +26,7 @@ typedef struct {
     Rectangle rect;
     char value;
     ButtonState state;
+    AtlasTexture texture;
 } Key;
 
 void drawViewfinder(const Entry* entry);
@@ -32,12 +34,14 @@ void drawKeyBuffer(const MingkwaiState* state);
 
 void updateKeyboard(Key* keys, const int numKeys, MingkwaiKeySection topOrBottom);
 void updateOptionKeys();
-void drawKeyboard(Key* keys, const int numKeys, Color baseColor);
+void drawKeyboard(Key* keys, const int numKeys);
 void initKeyboard();
 void placeKeyRow(Key* keys, const char* values, float rowY);
+void setKeyTextures();
 
 
 static Camera2D uiCamera;
+static TextureAtlas keyTextures;
 static Key topKeys[TOP_KEYS];
 static Key bottomKeys[BOTTOM_KEYS-1];
 static Key optionKeys[OPTIONS_COUNT];
@@ -45,6 +49,8 @@ static Key optionKeys[OPTIONS_COUNT];
 
 void mingUi_init() {
     uiCamera = initialiseScaledCamera(UI_SCALE_W, UI_SCALE_H);
+    keyTextures = loadTextureAtlas(ASSETS "textures/mingkwai-keys.png", 
+        64, 64);
     initKeyboard();
 }
 
@@ -55,7 +61,7 @@ void mingUi_update([[maybe_unused]] MingkwaiState* state) {
     }
 
     updateKeyboard(topKeys, TOP_KEYS, KTOP);
-    updateKeyboard(bottomKeys, BOTTOM_KEYS, KBOTTOM);
+    updateKeyboard(bottomKeys, BOTTOM_KEYS-1, KBOTTOM);
     updateOptionKeys();
 }
 
@@ -68,9 +74,9 @@ void mingUi_draw(MingkwaiState* state) {
         GetColor(0x2e2e2e80));
     EndBlendMode();
 
-    drawKeyboard(topKeys, TOP_KEYS, DARKBLUE);
-    drawKeyboard(bottomKeys, BOTTOM_KEYS, DARKGREEN);
-    drawKeyboard(optionKeys, OPTIONS_COUNT, LIGHTGRAY);
+    drawKeyboard(topKeys, TOP_KEYS);
+    drawKeyboard(bottomKeys, BOTTOM_KEYS);
+    drawKeyboard(optionKeys, OPTIONS_COUNT);
     drawViewfinder(state->focusedEntry);
     drawKeyBuffer(state);
 
@@ -91,7 +97,7 @@ void mingUi_draw(MingkwaiState* state) {
 }
 
 void mingUi_unload() {
-    // nothing to do
+    unloadTextureAtlas(keyTextures);
 }
 
 // =========================================
@@ -246,24 +252,34 @@ void updateOptionKeys() {
     }
 }
 
-void drawKeyboard(Key* keys, const int numKeys, Color baseColor) {
-    Color color;
-    char keyLabel[2] = {0, 0};
+void drawKeyboard(Key* keys, const int numKeys) {
+    // Color tint;
+    // char keyLabel[2] = {0, 0};
     for (int i = 0; i < numKeys; i++) {
         switch (keys[i].state) {
             case B_NONE:
-                color = baseColor; break;
+                drawAtlasTexture(keys[i].texture, keys[i].rect, 
+                    (Vector2){0, 0}, 0, WHITE);
+                break;
             case B_HOVER:
-                color = ColorLerp(baseColor, WHITE, .2f); break;
+                drawAtlasTexture(keys[i].texture, keys[i].rect, 
+                    (Vector2){0, 0}, 0, WHITE);
+                
+                BeginBlendMode(BLEND_ADDITIVE);
+                drawAtlasTexture(keys[i].texture, keys[i].rect, 
+                    (Vector2){0, 0}, 0, Fade(WHITE, 0.2f));
+                EndBlendMode();
+                break;
             case B_PRESSED:
-                color = ColorLerp(baseColor, BLACK, .4f); break;
+                drawAtlasTexture(keys[i].texture, keys[i].rect, 
+                    (Vector2){0, 0}, 0, LIGHTGRAY);
         }
         
-        Rectangle rect = keys[i].rect;
-        keyLabel[0] = keys[i].value;
-        DrawRectangleRec(rect, color);
-        DrawText(keyLabel, rect.x+4, rect.y+4, 24, 
-            ColorIsEqual(LIGHTGRAY, baseColor) ? BLACK :WHITE);
+        // Rectangle rect = keys[i].rect;
+        // keyLabel[0] = keys[i].value;
+        // DrawRectangleRec(rect, tint);
+        // DrawText(keyLabel, rect.x+4, rect.y+4, 24, 
+        //     ColorIsEqual(LIGHTGRAY, baseColor) ? BLACK :WHITE);
     }
 }
 
@@ -294,6 +310,8 @@ void initKeyboard() {
     rowY += KEY_GROUP_GAP - KEY_GAP;
 
     placeKeyRow(optionKeys, numberKeyRows, rowY);
+
+    setKeyTextures();
 }
 
 void placeKeyRow(Key* keys, const char* values, float rowY) {
@@ -310,5 +328,22 @@ void placeKeyRow(Key* keys, const char* values, float rowY) {
             KEY_SIZE,
         };
         keys[column].state = B_NONE;
+    }
+}
+
+/** initialise the atlas texture for each key */
+void setKeyTextures() {
+    for (int i = 0; i < TOP_KEYS; i++) {
+        topKeys[i].texture = (AtlasTexture) { &keyTextures, i };
+    }
+
+    bottomKeys[0].texture = (AtlasTexture) { &keyTextures, 4*9 };
+    for (int i = 1; i < BOTTOM_KEYS; i++) {
+        bottomKeys[i].texture = (AtlasTexture) { &keyTextures, 5*9 - 1 + i };
+    }
+
+    for (int i = 0; i < OPTIONS_COUNT; i++) {
+        optionKeys[i].texture = (AtlasTexture) { &keyTextures, 
+            8*9 + (optionKeys[i].value - '1') };
     }
 }
