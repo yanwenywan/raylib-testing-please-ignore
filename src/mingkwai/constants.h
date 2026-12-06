@@ -8,11 +8,13 @@
 #define PAGEWIDTH 595
 #define PAGEHEIGHT 842
 // default page zoom (world coords) - no autoscaling
-#define DEFAULT_WORLD_W 320
-#define DEFAULT_WORLD_H 200
+#define DEFAULT_WORLD_W 400
+#define DEFAULT_WORLD_H 250
 // default ui scale (ui coords) - this should autoscale
 #define UI_SCALE_W 1600
 #define UI_SCALE_H 1000
+
+#define ZOOM_FACTOR 1.05f         // how fast scroll goes
 
 // default font spacings
 #define FONT_SIZE 12

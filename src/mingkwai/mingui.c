@@ -80,6 +80,11 @@ void mingUi_draw(MingkwaiState* state) {
     drawViewfinder(state->focusedEntry);
     drawKeyBuffer(state);
 
+    if (!state->lockedOnCursor) {
+        DrawText("Free pan. Press [Tab] to lock back on", 
+            5, UI_SCALE_H / 2 - 25, 20, BLACK);
+    }
+
     Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
     const char* stateInfo = TextFormat(
         "Mouse on UI: (%.0f, %.0f)\n"

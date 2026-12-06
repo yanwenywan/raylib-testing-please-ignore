@@ -8,12 +8,14 @@
 #include "mingutils.h"
 #include "page.h"
 #include "raylib.h"
+#include "raymath.h"
 #include "stb_ds.h"
 #include "util.h"
 
 const Entry* getEntryFromBuffer();
 void writeGlyph(int idx);
 void handleKeyInput();
+void handleMouseInput();
 char getLetterPressed();
 int getNumberPressed();
 
@@ -40,6 +42,7 @@ void ming_init() {
         0.0f,
         calculateScreenZoom(DEFAULT_WORLD_W, DEFAULT_WORLD_H)
     };
+    state.lastMousePosScreen = GetMousePosition();
     
     state.openPage = (Page){};
     state.focusedEntry = nullptr;
@@ -68,6 +71,7 @@ void ming_update([[maybe_unused]] float dt) {
         centreCameraOnCursor(&state.camera, &state.cursor);
     }
 
+    handleMouseInput();
     handleKeyInput();
     mingUi_update(&state);
 }
@@ -154,9 +158,47 @@ void writeGlyph(int idx) {
     ming_clearBuffer();
 }
 
+void handleMouseInput() {
+    Vector2 mousePos = GetMousePosition();
+    bool mouseOverUi = (mousePos.y / (float)GetScreenHeight()) >= 0.5f;
+
+    // handle zooming
+    float scroll = GetMouseWheelMove();
+    if (scroll > 0 && !mouseOverUi) {
+        state.camera.zoom *= ZOOM_FACTOR;
+    }
+    else if (scroll < 0 && !mouseOverUi) {
+        state.camera.zoom /= ZOOM_FACTOR;
+    }
+
+    // handle panning
+    if (state.isPanning && IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+        Vector2 mouseDiff = Vector2Subtract(mousePos, state.lastMousePosScreen);
+        state.camera.offset = Vector2Add(state.camera.offset, mouseDiff);
+        state.lastMousePosScreen = mousePos;
+    }
+
+    if (mouseOverUi) {
+        // mouse is in the lower half of the screen which is where the UI is
+        // do not process
+        return;
+    }
+    if (!state.isPanning && IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+        state.isPanning = true;
+        state.lockedOnCursor = false;
+        state.lastMousePosScreen = mousePos;
+    }
+    else if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+        state.isPanning = false;
+    }
+}
+
 void handleKeyInput() {
     if (IsKeyPressed(KEY_ESCAPE)) {
         ming_clearBuffer();
+    }
+    if (IsKeyPressed(KEY_TAB)) {
+        state.lockedOnCursor = true;
     }
     
     char c = getLetterPressed();

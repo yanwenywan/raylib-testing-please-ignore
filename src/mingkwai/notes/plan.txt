@@ -16,10 +16,12 @@ TODOS:
 - X keyboard handler for keyboard keys
     - X alt to switch focus
 - erase with del
-- mouse panning
+- X mouse panning
 - save page
 - load page
 - new page
+- keyboard shows activation when letter typed
+- overflow indicators
 - sound
 
 

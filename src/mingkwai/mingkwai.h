@@ -15,6 +15,7 @@ void ming_unload();
 typedef struct {
     Cursor cursor;
     Camera2D camera;
+    Vector2 lastMousePosScreen;
     
     Font typeFont;
     
@@ -25,6 +26,7 @@ typedef struct {
     
     bool lockedOnCursor;  // whether or not the camera should follow the cursor
     bool focusInverted;  // if the focus should be inverted from the focused key
+    bool isPanning;  // if the page is currently being dragged
 } MingkwaiState;
 
 typedef enum {
