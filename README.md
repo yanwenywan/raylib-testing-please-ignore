@@ -8,6 +8,14 @@ On a new PC: git submodule update --init
 
 Assuming C23.
 
+Linux:
+- built with latest gcc
+- requires gtk3 
+Mac:
+- built with latest clang (anything 17 or higher should do)
+Windows:
+- built with mingw-gcc (and g++)
+
 ------
 
 The entire project is written by hand. An LLM was used to analyse / extract

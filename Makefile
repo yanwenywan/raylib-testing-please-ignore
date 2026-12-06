@@ -17,6 +17,7 @@ BUILD      := build
 RAYLIB_SRC := vendor/raylib/src
 RAYLIB_OUT := $(BUILD)/raylib
 RAYLIB_LIB := $(RAYLIB_OUT)/libraylib.a
+NFD_DIR    := vendor/nativefiledialog/src
  
 # recursive wildcard: $(call rwildcard,dir/,pattern)
 rwildcard = $(foreach d,$(wildcard $(1:=/*)),$(call rwildcard,$d,$2) $(filter $(subst *,%,$2),$d))
@@ -26,19 +27,27 @@ OBJS := $(SRCS:$(SRC_DIR)/%.c=$(BUILD)/obj/%.o)
 DEPS := $(OBJS:.o=.d)
 
 # IMPORTANT: for zed to see the libs add them to compile_flags.txt
-CFLAGS := -std=c2x -Wall -Wextra -g -I$(SRC_DIR) -I$(RAYLIB_SRC) -Ivendor/stb -MMD -MP
+CFLAGS := -std=c2x -Wall -Wextra -g -I$(SRC_DIR) -I$(RAYLIB_SRC) -I$(NFD_DIR)/include -Ivendor/stb -MMD -MP
+NFD_CFLAGS := -O2 -I$(NFD_DIR)/include
 
 ifeq ($(PLATFORM_OS),WINDOWS)
-    CC     := gcc
-    EXE    := .exe
-    LDLIBS := -lopengl32 -lgdi32 -lwinmm
+    CC       := gcc
+    CXX      := g++
+    EXE      := .exe
+    NFD_SRCS := nfd_common.c nfd_win.cpp
+    LDLIBS   := -lopengl32 -lgdi32 -lwinmm -lole32 -luuid -lstdc++
 else ifeq ($(PLATFORM_OS),OSX)
     CC     := clang
-    LDLIBS := -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio -framework QuartzCore
+    NFD_SRCS := nfd_common.c nfd_cocoa.m
+    LDLIBS   := -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio -framework AppKit
 else
     CC     := gcc
-    LDLIBS := -lGL -lm -lpthread -ldl -lrt -lX11
+    NFD_SRCS   := nfd_common.c nfd_gtk.c
+    NFD_CFLAGS += $(shell pkg-config --cflags gtk+-3.0)
+    LDLIBS     := -lGL -lm -lpthread -ldl -lrt -lX11 $(shell pkg-config --libs gtk+-3.0)
 endif
+
+NFD_OBJS := $(NFD_SRCS:%=$(BUILD)/nfd/%.o)
 
 BIN := $(BUILD)/$(TARGET)$(EXE)
 
@@ -46,13 +55,25 @@ BIN := $(BUILD)/$(TARGET)$(EXE)
 
 all: $(BIN) assets
 
-$(BIN): $(OBJS) $(RAYLIB_LIB)
-	$(CC) $(OBJS) $(RAYLIB_LIB) $(LDLIBS) -o $@
+$(BIN): $(OBJS) $(NFD_OBJS) $(RAYLIB_LIB)
+	$(CC) $(OBJS) $(NFD_OBJS) $(RAYLIB_LIB) $(LDLIBS) -o $@
 
 $(BUILD)/obj/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(BUILD)/nfd/%.c.o: $(NFD_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(NFD_CFLAGS) -c $< -o $@
+
+$(BUILD)/nfd/%.m.o: $(NFD_DIR)/%.m
+	@mkdir -p $(dir $@)
+	$(CC) $(NFD_CFLAGS) -c $< -o $@
+
+$(BUILD)/nfd/%.cpp.o: $(NFD_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(NFD_CFLAGS) -c $< -o $@
+	
 $(RAYLIB_LIB):
 	@mkdir -p $(RAYLIB_OUT)
 	$(MAKE) -C $(RAYLIB_SRC) PLATFORM=PLATFORM_DESKTOP RAYLIB_RELEASE_PATH=$(abspath $(RAYLIB_OUT))

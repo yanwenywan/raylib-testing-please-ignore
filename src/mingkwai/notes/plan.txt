@@ -15,7 +15,7 @@ TODOS:
 - X graphics for keys
 - X keyboard handler for keyboard keys
     - X alt to switch focus
-- erase with del
+- X erase with del
 - X mouse panning
 - save page
 - load page

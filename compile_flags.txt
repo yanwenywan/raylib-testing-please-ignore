@@ -4,3 +4,4 @@
 -Isrc
 -Ivendor/raylib/src
 -Ivendor/stb
+-Ivendor/nativefiledialog/src
