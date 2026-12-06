@@ -18,6 +18,7 @@ void handleKeyInput();
 void handleMouseInput();
 char getLetterPressed();
 int getNumberPressed();
+void eraseAtCursor();
 
 static MingkwaiState state = {0};
 
@@ -29,8 +30,11 @@ Screen mingkwaiScreen = {
     false
 };
 
+static int* deletesList;  // arraylist used for eraseAtCursor;
 
 void ming_init() {
+    deletesList = nullptr;
+    
     loadDictionary(ASSETS "data/mingkwai.tsv");
     loadTypewriterFont(ASSETS "data/kinghwa.ttf");
     
@@ -100,6 +104,7 @@ void ming_draw() {
 void ming_unload() {
     mingUi_unload();
     
+    arrfree(deletesList);
     arrfree(state.openPage.glyphList);
     state = (MingkwaiState){0};
     
@@ -200,6 +205,9 @@ void handleKeyInput() {
     if (IsKeyPressed(KEY_TAB)) {
         state.lockedOnCursor = true;
     }
+    if (IsKeyPressed(KEY_DELETE)) {
+        eraseAtCursor();
+    }
     
     char c = getLetterPressed();
 
@@ -245,3 +253,31 @@ int getNumberPressed() {
     return 0;
 }
 
+/** 
+ * Deletes any characters under the cursor (hitbox is 1/3 of the cursor,
+ * centred around the middle)
+ */
+void eraseAtCursor() {
+    arrclear(deletesList);
+    
+    Rectangle deletionRect = {
+        state.cursor.loc.x + (float)FONT_SIZE / 3,
+        state.cursor.loc.y + (float)FONT_SIZE / 3,
+        (float)FONT_SIZE / 3,
+        (float)FONT_SIZE / 3
+    };
+
+    for (int i = 0; i < arrlen(state.openPage.glyphList); i++) {
+        Glyph glyph = state.openPage.glyphList[i];
+        Rectangle glyphRect = { glyph.pos.x, glyph.pos.y, FONT_SIZE, FONT_SIZE };
+        if (CheckCollisionRecs(deletionRect, glyphRect)) {
+            arrpush(deletesList, i);
+        }
+    }
+
+    // reverse order using swapping delete for most efficiency
+    // glyph list is not ordered anyway
+    for (int i = arrlen(deletesList)-1; i >= 0; i--) {
+        arrdelswap(state.openPage.glyphList, deletesList[i]);
+    }
+}
