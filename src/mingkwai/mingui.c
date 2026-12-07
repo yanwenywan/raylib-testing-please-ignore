@@ -1,7 +1,7 @@
 #include "mingui.h"
 #include "constants.h"
 #include "mingkwai/font.h"
-#include "mingkwai/loader.h"
+#include "mingkwai/dictionary.h"
 #include "mingkwai/mingkwai.h"
 #include "mingkwai/page.h"
 #include "mingkwai/texture.h"
@@ -152,13 +152,13 @@ void drawViewfinder(const Entry* entry) {
         // draw glyphs
         if (left->glyph != nullptr) {
             Glyph leftGlyph = {(Vector2){leftLetterPos, yPos}, 
-                left->skew, left->glyph};
+                left->skew, left->glyph, false};
             drawTypewriterGlyph(leftGlyph, letterSize, 0, BLACK);
         }
 
         if (right->glyph != nullptr) {
             Glyph rightGlyph = {(Vector2){rightLetterPos, yPos}, 
-                right->skew, right->glyph};
+                right->skew, right->glyph, false};
             drawTypewriterGlyph(rightGlyph, letterSize, 0, BLACK);
         }
 

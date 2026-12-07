@@ -1,6 +1,6 @@
 #pragma once
 #include "global.h"
-#include "mingkwai/loader.h"
+#include "mingkwai/dictionary.h"
 #include "raylib.h"
 #include "cursor.h"
 #include "page.h"

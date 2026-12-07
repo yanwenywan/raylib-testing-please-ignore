@@ -31,5 +31,9 @@
 #define OPTIONS_COUNT 8  
 #define MAX_DICTIONARY_FIELDS 5  // k1, k2, slot number (1-8), skew (for display), character
 
+// file settings
+#define MINGKWAI_EXTENSION "mingkwai"
+#define DEFAULT_EXPORT_EXTENSION "png"
+
 // static consts
 static const Rectangle pageBox = { 0, 0, PAGEWIDTH, PAGEHEIGHT };

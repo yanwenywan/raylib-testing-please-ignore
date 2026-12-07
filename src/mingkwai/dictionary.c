@@ -1,9 +1,10 @@
-#include "loader.h"
+#include "dictionary.h"
 #include "constants.h"
 #include "page.h"
 #include "mingutils.h"
 #include "raylib.h"
 #include "stb_ds.h"
+#include "tsv.h"
 #include <errno.h>
 #include <limits.h>
 #include <string.h>
@@ -16,9 +17,6 @@ typedef struct {
     int x, y;
 } IntPair;
 
-void discardRestOfLine(FILE* stream);
-int readCleanLine(char* buffer, FILE* stream);
-void splitBufferOnTabs(char* buffer, char** fieldPointers, int maxFields);
 IntPair parseTwoNumberKey(char* field);
 int parseSingleNumberKey(char* field);
 Skew parseSkew(char* field);
@@ -54,14 +52,19 @@ void loadDictionary(const char *path) {
     char* fieldPointers[MAX_DICTIONARY_FIELDS] = {};
 
     // read first line to skip the header
-    readCleanLine(buffer, fileStream);
+    readFileLine(buffer, BUFFER_SIZE, fileStream);
     // fields: top / bottom / slot / skew / text
     while (!feof(fileStream)) {
-        if (!readCleanLine(buffer, fileStream)) {
+        if (!readFileLine(buffer, BUFFER_SIZE, fileStream)) {
+            if (ferror(fileStream)) {
+                fclose(fileStream);
+                TraceLog(LOG_FATAL, "ferror: failed when reading mingkwai"
+                    "dictionary, last line read: %s", buffer);
+            }
             continue;
         }
 
-        splitBufferOnTabs(buffer, fieldPointers, MAX_DICTIONARY_FIELDS);
+        splitBufferOnTabs(fieldPointers, MAX_DICTIONARY_FIELDS, buffer);
         IntPair topKey = parseTwoNumberKey(fieldPointers[0]);
         IntPair bottomKey;
         if (strcmp(fieldPointers[1], "L") == 0) {
@@ -129,80 +132,8 @@ void printEntry(const Entry *entry) {
 }
 
 /* ====================================
- * TSV parsing functions
+ * Helpers
  * ==================================== */
-
-/**
- * Reads a line from stream into buffer, truncated at the length of the buffer,
- * null terminated
- * 
- * @returns 1 if read was successful, 0 otherwise. Throws a fatal error if the
- *          read fails due to an error.
- */
-int readCleanLine(char* buffer, FILE* stream) {
-    char* result = fgets(buffer, BUFFER_SIZE, stream);
-    // if fgets wasn't able to read any bytes it returns NULL and sets feof
-    // on file end or ferror on other error
-    if (result == nullptr) {
-        if (ferror(stream)) {
-            TraceLog(LOG_FATAL, "ferror: failed when reading mingkwai"
-                "dictionary, last line read: %s", buffer);
-        }
-        return 0;
-    }
-    // this is probably never gonna happen but in the 0% case the line is
-    // longer than BUFFER_SIZE characters, read through the file and discard
-    // the rest of the line
-    // strchr: return a pointer to the first occurence of the char, or NULL
-    //      if unfound
-    if (!strchr(buffer, '\n')) {
-        discardRestOfLine(stream);
-    }
-
-    // replace the line ending with nulls to terminate the string
-    // strcspn: finds the index of the first occurence of any of the characters
-    //      in the second string; 
-    //      we replace that with null to terminate the stirng there. If the str
-    //      doesn't have \r\n, it returns the length of the string (i.e. 
-    //      BUFFER_SIZE-1) which makes the operation safe.
-    buffer[strcspn(buffer, "\r\n")] = 0;
-
-    return 1;
-}
-
-/** Reads and discards the rest of a line in a file */
-void discardRestOfLine(FILE* stream) {
-    int tempChar;
-    do {
-        tempChar = fgetc(stream);
-    } while (tempChar != '\n' && tempChar != EOF);
-}
-
-/**
- * Takes a TSV line buffer, and rewrite the tab characters as nulls, writes the
- * position of each entry into fieldPointers, looks for a maximum of maxFields.
- * 
- * This modifies the buffer and clears fieldPointers.
- */
-void splitBufferOnTabs(char* buffer, char** fieldPointers, int maxFields) {
-    for (int i = 0; i < maxFields; i++) {
-        fieldPointers[i] = nullptr;
-    }
-    
-    char* current = buffer;
-    for (int i = 0; i < maxFields; i++) {
-        fieldPointers[i] = current;
-        char* result = strchr(current, '\t');
-        if (result == nullptr) {
-            if (i < maxFields-1) TraceLog(LOG_WARNING, "Parsing TSV, found "
-                "%d fields, buffer: %s", i+1, buffer);
-            break;
-        }
-        result[0] = '\0';
-        
-        current = result + 1;
-    }
-}
 
 /** Parses a skew string into its enum */
 Skew parseSkew(char* field) {

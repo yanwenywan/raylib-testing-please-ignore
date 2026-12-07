@@ -24,6 +24,9 @@ typedef struct s_glyph {
     Vector2 pos;
     Skew skew;
     const char* glyph;
+    /** Whether the glyph is owned by this object (read from a file) or 
+     * referenced from the entries list */
+    bool ownedChar;
 } Glyph;
 
 
@@ -32,5 +35,9 @@ typedef struct s_glyph {
  */
 typedef struct s_page {
     Glyph* glyphList;  // stb arraylist
+    char* savePath;
 } Page;
+
+/** Frees memory used in page */
+void freePage(Page page);
 

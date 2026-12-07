@@ -17,9 +17,10 @@ TODOS:
     - X alt to switch focus
 - X erase with del
 - X mouse panning
-- save page
+- X save page
 - load page
 - new page
+- fix the punctuation
 - keyboard shows activation when letter typed
 - overflow indicators
 - sound

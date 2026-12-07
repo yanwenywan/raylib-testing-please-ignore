@@ -5,3 +5,4 @@
 -Ivendor/raylib/src
 -Ivendor/stb
 -Ivendor/nativefiledialog/src
+-Ivendor/nativefiledialog/src/include

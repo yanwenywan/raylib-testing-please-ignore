@@ -2,19 +2,23 @@
 #include "constants.h"
 #include "cursor.h"
 #include "global.h"
-#include "loader.h"
+#include "dictionary.h"
 #include "font.h"
+#include "mingkwai/filemanager.h"
 #include "mingui.h"
 #include "mingutils.h"
+#include "nfd.h"
 #include "page.h"
 #include "raylib.h"
 #include "raymath.h"
 #include "stb_ds.h"
 #include "util.h"
+#include <stdlib.h>
 
 const Entry* getEntryFromBuffer();
 void writeGlyph(int idx);
 void handleKeyInput();
+void handleFileOpKeyInput();
 void handleMouseInput();
 char getLetterPressed();
 int getNumberPressed();
@@ -76,6 +80,7 @@ void ming_update([[maybe_unused]] float dt) {
     }
 
     handleMouseInput();
+    handleFileOpKeyInput();
     handleKeyInput();
     mingUi_update(&state);
 }
@@ -105,7 +110,7 @@ void ming_unload() {
     mingUi_unload();
     
     arrfree(deletesList);
-    arrfree(state.openPage.glyphList);
+    freePage(state.openPage);
     state = (MingkwaiState){0};
     
     unloadDictionary();
@@ -157,7 +162,7 @@ const Entry* getEntryFromBuffer() {
  */
 void writeGlyph(int idx) {
     Character character = state.focusedEntry->slot[idx];
-    Glyph glyph = { state.cursor.loc, character.skew, character.glyph };
+    Glyph glyph = { state.cursor.loc, character.skew, character.glyph, false };
     arrput(state.openPage.glyphList, glyph);
 
     ming_clearBuffer();
@@ -198,6 +203,33 @@ void handleMouseInput() {
     }
 }
 
+void handleFileOpKeyInput() {
+    bool ctrling = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
+    bool supering = IsKeyDown(KEY_LEFT_SUPER) || IsKeyDown(KEY_RIGHT_SUPER);
+    bool isActive = ctrling || supering;
+    bool shifting = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
+
+    if (isActive && shifting && IsKeyPressed(KEY_S)) {
+        nfdresult_t res = pageSaveAs(&state.openPage);
+        if (res == NFD_ERROR) {
+            TraceLog(LOG_ERROR, "Failed to save as page file");
+        }
+    }
+    else if (isActive && IsKeyPressed(KEY_S)) {
+        if (state.openPage.savePath == nullptr) {
+            nfdresult_t res = pageSaveAs(&state.openPage);
+            if (res == NFD_ERROR) {
+                TraceLog(LOG_ERROR, "Failed to save as page file");
+            }
+        } else {
+            bool res = pageSave(&state.openPage);
+            if (!res) {
+                TraceLog(LOG_ERROR, "Failed to save page file");
+            }
+        }
+    }
+}
+
 void handleKeyInput() {
     if (IsKeyPressed(KEY_ESCAPE)) {
         ming_clearBuffer();
@@ -208,6 +240,10 @@ void handleKeyInput() {
     if (IsKeyPressed(KEY_DELETE)) {
         eraseAtCursor();
     }
+    bool ctrling = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
+    bool supering = IsKeyDown(KEY_LEFT_SUPER) || IsKeyDown(KEY_RIGHT_SUPER);
+    bool isActive = ctrling || supering;
+    if (isActive) return;  // if file operations are happening
     
     char c = getLetterPressed();
 
