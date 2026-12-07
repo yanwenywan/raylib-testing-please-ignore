@@ -39,7 +39,8 @@ ifeq ($(PLATFORM_OS),WINDOWS)
 else ifeq ($(PLATFORM_OS),OSX)
     CC     := clang
     NFD_SRCS := nfd_common.c nfd_cocoa.m
-    LDLIBS   := -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio -framework AppKit
+    NFD_CFLAGS += -Wno-deprecated-declarations
+    LDLIBS   := -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio -framework AppKit -framework QuartzCore
 else
     CC     := gcc
     NFD_SRCS   := nfd_common.c nfd_gtk.c
