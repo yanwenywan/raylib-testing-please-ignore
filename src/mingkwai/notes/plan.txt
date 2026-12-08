@@ -18,9 +18,10 @@ TODOS:
 - X erase with del
 - X mouse panning
 - X save page
-- load page
+- X load page
 - new page
 - fix the punctuation
+- confirmation if you escape or exit.
 - keyboard shows activation when letter typed
 - overflow indicators
 - sound

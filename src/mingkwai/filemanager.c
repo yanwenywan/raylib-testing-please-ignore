@@ -5,44 +5,23 @@
 #include "raylib.h"
 #include "tsv.h"
 #include "stb_ds.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define GLYPH_FIELDS 4
 #define FLOAT_PRECISION 9
+#define BUFFER_SIZE 512
 
-static bool writeMingkwaiFile(FILE* file, const Page* page);
-static bool readMingkwaiFile(FILE* file, Page* page);
+static bool writeMingkwaiFile(FILE* stream, const Page* page);
+static bool readMingkwaiFile(FILE* stream, Page* page, const char* path);
 
 
 nfdresult_t pageSaveAs(Page *page) {
     nfdchar_t* outPath = nullptr;
     nfdresult_t result = NFD_SaveDialog(MINGKWAI_EXTENSION, nullptr, &outPath);
     switch (result) {
-        case NFD_OKAY:
-            if (page->savePath != nullptr) {
-                TraceLog(LOG_INFO, "Overwriting existing page save location %s",
-                    page->savePath);
-                free(page->savePath);
-            }
-            // add .mingkwai extension if necessary
-            if (!IsFileExtension(outPath, "." MINGKWAI_EXTENSION)) {
-                const char extension[] = "." MINGKWAI_EXTENSION;
-                size_t len = strlen(outPath);
-                char* extended = realloc(outPath, len + sizeof(extension));
-                if (extended == nullptr) {
-                    TraceLog(LOG_ERROR, "Failed to save page to %s, failed at "
-                        "realloc when adding extension .mingkwai", outPath);
-                    free(outPath);
-                    return NFD_ERROR;
-                }
-                memcpy(extended + len, extension, sizeof(extension));
-                outPath = extended;
-            }
-            TraceLog(LOG_INFO, "Saving page to %s", outPath);
-            page->savePath = outPath;
-            break;
         case NFD_CANCEL:
             TraceLog(LOG_INFO, "User cancelled save action");
             return NFD_CANCEL;
@@ -50,7 +29,30 @@ nfdresult_t pageSaveAs(Page *page) {
             TraceLog(LOG_ERROR, "Save dialog failed with error: %s", 
                 NFD_GetError());
             return NFD_ERROR;
+        case NFD_OKAY: 
     }
+
+    if (page->savePath != nullptr) {
+        TraceLog(LOG_INFO, "Overwriting existing page save location %s",
+            page->savePath);
+        free(page->savePath);
+    }
+    // add .mingkwai extension if necessary
+    if (!IsFileExtension(outPath, "." MINGKWAI_EXTENSION)) {
+        const char extension[] = "." MINGKWAI_EXTENSION;
+        size_t len = strlen(outPath);
+        char* extended = realloc(outPath, len + sizeof(extension));
+        if (extended == nullptr) {
+            TraceLog(LOG_ERROR, "Failed to save page to %s, failed at "
+                "realloc when adding extension .mingkwai", outPath);
+            free(outPath);
+            return NFD_ERROR;
+        }
+        memcpy(extended + len, extension, sizeof(extension));
+        outPath = extended;
+    }
+    TraceLog(LOG_INFO, "Saving page to %s", outPath);
+    page->savePath = outPath;
 
     bool success = pageSave(page);
     if (!success) {
@@ -61,8 +63,33 @@ nfdresult_t pageSaveAs(Page *page) {
     return NFD_OKAY;
 }
 
-nfdresult_t pageLoadDialog(Page *page) {
-    return NFD_ERROR;
+Page pageLoadDialog(nfdresult_t* outResult) {
+    Page page = {};
+    
+    nfdchar_t* loadPath = nullptr;
+    nfdresult_t result = NFD_OpenDialog(MINGKWAI_EXTENSION, nullptr, &loadPath);
+    switch (result) {
+        case NFD_ERROR:
+            TraceLog(LOG_ERROR, "Load dialog failed with error: %s", 
+                NFD_GetError());
+            *outResult = NFD_ERROR;
+            return page;
+        case NFD_CANCEL:
+            TraceLog(LOG_INFO, "User cancelled load page");
+            *outResult = NFD_CANCEL;
+            return page;
+        case NFD_OKAY:
+    }
+
+    if (!IsFileExtension(loadPath, "." MINGKWAI_EXTENSION)) {
+        TraceLog(LOG_ERROR, "Trying to open non mingkwai file %s", loadPath);
+        return page;
+    }
+
+    bool success;
+    page = pageLoad(loadPath, &success);
+    *outResult = success ? NFD_OKAY : NFD_ERROR;
+    return page;
 }
 
 bool pageSave(const Page *page) {
@@ -79,10 +106,11 @@ bool pageSave(const Page *page) {
     }
 
     fclose(file);
+    TraceLog(LOG_INFO, "Saved page to %s", page->savePath);
     return true;
 }
 
-Page pageLoad(const char *path, bool *result) {
+Page pageLoad(char *path, bool *result) {
     Page page = {0};
     
     FILE* file = fopen(path, "r");
@@ -93,11 +121,16 @@ Page pageLoad(const char *path, bool *result) {
         return page;
     }
 
-    bool success = readMingkwaiFile(file, &page);
+    bool success = readMingkwaiFile(file, &page, path);
     fclose(file);
     *result = success;
 
-    return success ? page : (Page){0};
+    if (success) {
+        page.savePath = path;
+        return page;
+    } else {
+        return (Page){0};
+    }
 }
 
 bool pageExport(const Page *page, const char *path) {
@@ -111,7 +144,7 @@ bool pageExport(const Page *page, const char *path) {
  * Writes a mingkwai file as a tsv of glyphs, specifically of the form
  * posx    posy    skew    glyph
  */
-static bool writeMingkwaiFile(FILE* file, const Page* page) {
+static bool writeMingkwaiFile(FILE* stream, const Page* page) {
     // write float as string with 9 digits, char space is set at 32 because
     // idk how big it does
     char posX[32] = {};
@@ -128,7 +161,7 @@ static bool writeMingkwaiFile(FILE* file, const Page* page) {
         skew[0] = glyph.skew;
         fields[GLYPH_FIELDS - 1] = glyph.glyph;
 
-        bool result = writeTsvLine(fields, GLYPH_FIELDS, file);
+        bool result = writeTsvLine(fields, GLYPH_FIELDS, stream);
         if (!result) return result;
     }
 
@@ -136,10 +169,63 @@ static bool writeMingkwaiFile(FILE* file, const Page* page) {
 }
 
 /**
- * Reads a mingkwai file from a tsv of glyphs
+ * Reads a mingkwai file from a tsv of glyphs. Returns false on any failure.
+ * Note: assumes the page is zeroed
  */
-static bool readMingkwaiFile(FILE* file, Page* page) {
-    // TODO
-    TraceLog(LOG_INFO, "TODO: not reading.");
-    return false;
+static bool readMingkwaiFile(FILE* stream, Page* page, const char* path) {
+    TraceLog(LOG_INFO, "Loading file at %s", path);
+
+    arrclear(page->glyphList);
+
+    char buffer[BUFFER_SIZE] = {};
+    char* fields[GLYPH_FIELDS] = {};
+
+    while (!feof(stream)) {
+        if (!readFileLine(buffer, BUFFER_SIZE, stream)) {
+            if (ferror(stream)) {
+                TraceLog(LOG_ERROR, "ferror: failed when reading mingkwai file");
+                return false;
+            }
+            continue;
+        }
+
+        splitBufferOnTabs(fields, GLYPH_FIELDS, buffer);
+
+        char* strtofEnd; 
+        float x = strtof(fields[0], &strtofEnd);
+        if (strtofEnd == fields[0] || *strtofEnd != 0 || !isfinite(x)) {
+            TraceLog(LOG_ERROR, "Failed to parse glyph x: %s", fields[0]);
+            return false;
+        }
+        
+        float y = strtof(fields[1], &strtofEnd);
+        if (strtofEnd == fields[1] || *strtofEnd != 0 || !isfinite(y)) {
+            TraceLog(LOG_ERROR, "Failed to parse glyph y: %s", fields[1]);
+            return false;
+        }
+
+        Skew skew = fields[2][0];  // since skew is a char enum
+        switch (skew) {
+            case SKEW_LEFT:
+            case SKEW_LEFTISH:
+            case SKEW_RIGHT:
+            case SKEW_TOP:
+            case SKEW_BOTTOM:
+            case SKEW_NONE:
+                break;
+            default:
+                TraceLog(LOG_ERROR, "Failed to parse skew: %s", fields[2]);
+                return false;
+        }
+
+        char* letter = strdup(fields[3]);
+        
+        Glyph glyph = { (Vector2){x, y}, skew, letter, true };
+        TraceLog(LOG_INFO, "Pushed glyph %.1f, %.1f, %c, %s, (owned %d)",
+            glyph.pos.x, glyph.pos.y, glyph.skew, glyph.glyph, glyph.ownedChar);
+        arrpush(page->glyphList, glyph);
+    }
+
+    TraceLog(LOG_INFO, "Finished loading file");
+    return true;
 }

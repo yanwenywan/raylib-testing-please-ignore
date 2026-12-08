@@ -27,7 +27,7 @@
  * Reads a line (up to the buffer size) into the provided charbuffer.
  * Discards the rest of the line.
  * 
- * Returns true on success, false if reading failed (usually, on file end)
+ * Returns true on success, false if reading failed (e.g. file end)
  * Will throw a fatal error if reading failed for ferror
  */
 bool readFileLine(char* buffer, int bufferSize, FILE* stream);
@@ -36,6 +36,8 @@ bool readFileLine(char* buffer, int bufferSize, FILE* stream);
  * Splits the buffer on tabs and puts pointers to the locations of each field
  * into fields, up to a max numFields. MODIFIES THE BUFFER IN-PLACE, if you need
  * any to persist recommend strdup
+ * 
+ * If there are not enough fields, the rest will be empty strings
  */
 void splitBufferOnTabs(char** fields, int numFields, char* buffer);
 

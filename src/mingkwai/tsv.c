@@ -11,6 +11,7 @@ bool readFileLine(char* buffer, int bufferSize, FILE* stream) {
     // if fgets wasn't able to read any bytes it returns NULL and sets feof
     // on file end or ferror on other error
     if (result == nullptr) {
+        buffer[0] = 0;
         return false;
     }
     // this is probably never gonna happen but in the 0% case the line is
@@ -34,22 +35,35 @@ bool readFileLine(char* buffer, int bufferSize, FILE* stream) {
 }
 
 void splitBufferOnTabs(char** fields, int numFields, char* buffer) {
-    for (int i = 0; i < numFields; i++) {
-        fields[i] = nullptr;
+    char* current = buffer;
+    fields[0] = current;
+    int fieldsFound = 1;
+
+    while (fieldsFound < numFields) {
+        char* nextTab = strchr(current, '\t');
+        if (nextTab == nullptr) break;
+        *nextTab = '\0';
+        current = nextTab + 1;
+        fields[fieldsFound] = current;
+        ++fieldsFound;
+    }
+
+    bool extraFields = strchr(current, '\t') != nullptr;
+
+    // if did not find enough fields, backfill the rest with zero length strings
+    // by pointin them all to the \0 at the end of the buffer
+    char* emptyString = current + strlen(current);
+    for (int i = fieldsFound; i < numFields; i++) {
+        fields[i] = emptyString;
     }
     
-    char* current = buffer;
-    for (int i = 0; i < numFields; i++) {
-        fields[i] = current;
-        char* result = strchr(current, '\t');
-        if (result == nullptr) {
-            if (i < numFields-1) TraceLog(LOG_WARNING, "Parsing TSV, found "
-                "%d fields, buffer: %s", i+1, buffer);
-            break;
-        }
-        result[0] = '\0';
-        
-        current = result + 1;
+    if (fieldsFound < numFields) {
+        TraceLog(LOG_WARNING, "Parsing TSV, found %d of %d fields",
+            fieldsFound, numFields);
+    }
+    if (extraFields) {
+        TraceLog(LOG_WARNING, "Parsing TSV, found more than %d fields, "
+            "ignoring extra", numFields);
     }
 }
 

@@ -12,10 +12,10 @@
 nfdresult_t pageSaveAs(Page* page);
 
 /**
- * Opens the file picker to load a page. Frees the page at location `page` if
- * not null, and then sets it to the new page.
+ * Opens the file picker to load a page. Returns a new page and stores the result
+ * to outResult. If loading fails, return a zeroed page struct.
  */
-nfdresult_t pageLoadDialog(Page* page);
+Page pageLoadDialog(nfdresult_t* outResult);
 
 /**
  * Shows the file picker to export a page to a specific location, then exports it
@@ -34,7 +34,7 @@ bool pageSave(const Page* page);
  * If fails, writes false to result and returns a zeroed page struct. 
  * Check this before doing anything.
  */
-Page pageLoad(const char* path, bool* result);
+Page pageLoad(char* path, bool* outResult);
 
 /**
  * Exports the page to the path as an image

@@ -228,6 +228,17 @@ void handleFileOpKeyInput() {
             }
         }
     }
+    else if (isActive && IsKeyPressed(KEY_O)) {
+        nfdresult_t result;
+        Page page = pageLoadDialog(&result);
+        if (result == NFD_ERROR) {
+            TraceLog(LOG_ERROR, "Failed to load page file");
+        } else {
+            freePage(state.openPage);
+            state.openPage = page;
+            TraceLog(LOG_INFO, "Page loaded!");
+        }
+    }
 }
 
 void handleKeyInput() {
@@ -314,6 +325,9 @@ void eraseAtCursor() {
     // reverse order using swapping delete for most efficiency
     // glyph list is not ordered anyway
     for (int i = arrlen(deletesList)-1; i >= 0; i--) {
+        if (state.openPage.glyphList[deletesList[i]].ownedChar) {
+            free((char*)state.openPage.glyphList[deletesList[i]].glyph);
+        }
         arrdelswap(state.openPage.glyphList, deletesList[i]);
     }
 }
