@@ -221,8 +221,6 @@ static bool readMingkwaiFile(FILE* stream, Page* page, const char* path) {
         char* letter = strdup(fields[3]);
         
         Glyph glyph = { (Vector2){x, y}, skew, letter, true };
-        TraceLog(LOG_INFO, "Pushed glyph %.1f, %.1f, %c, %s, (owned %d)",
-            glyph.pos.x, glyph.pos.y, glyph.skew, glyph.glyph, glyph.ownedChar);
         arrpush(page->glyphList, glyph);
     }
 
