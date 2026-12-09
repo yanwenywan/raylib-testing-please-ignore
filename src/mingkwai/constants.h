@@ -34,6 +34,9 @@
 // file settings
 #define MINGKWAI_EXTENSION "mingkwai"
 #define DEFAULT_EXPORT_EXTENSION "png"
+// pt is always 72=1in, so real px per pt is 300/72
+#define POINTS_PER_IN 72
+#define IMAGE_DPI 300
 
 // static consts
 static const Rectangle pageBox = { 0, 0, PAGEWIDTH, PAGEHEIGHT };

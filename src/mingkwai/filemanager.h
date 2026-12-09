@@ -20,7 +20,7 @@ Page pageLoadDialog(nfdresult_t* outResult);
 /**
  * Shows the file picker to export a page to a specific location, then exports it
  */
-nfdresult_t pageExportDialog(Page* page);
+nfdresult_t pageExportDialog(const Page* page);
 
 /**
  * Saves a page to a path, returning the success result. Always return false if
@@ -37,7 +37,7 @@ bool pageSave(const Page* page);
 Page pageLoad(char* path, bool* outResult);
 
 /**
- * Exports the page to the path as an image
+ * Exports the page to the path as an image, expects the path to already have
+ * an extension
  */
 bool pageExport(const Page* page, const char* path);
-

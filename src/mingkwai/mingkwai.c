@@ -239,6 +239,18 @@ void handleFileOpKeyInput() {
             TraceLog(LOG_INFO, "Page loaded!");
         }
     }
+    else if (isActive && IsKeyPressed(KEY_E)) {
+        nfdresult_t result = pageExportDialog(&state.openPage);
+        if (result == NFD_ERROR) {
+            TraceLog(LOG_ERROR, "Failed to export page to image");
+        } else if (result == NFD_OKAY) {
+            TraceLog(LOG_INFO, "Successfully exported page");
+        }
+    }
+    else if (isActive && IsKeyPressed(KEY_N)) {
+        freePage(state.openPage);
+        state.openPage = (Page){};
+    }
 }
 
 void handleKeyInput() {

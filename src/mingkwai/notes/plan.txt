@@ -19,7 +19,9 @@ TODOS:
 - X mouse panning
 - X save page
 - X load page
-- new page
+- X export page
+- X new page
+- Dialog confirmation
 - fix the punctuation
 - confirmation if you escape or exit.
 - keyboard shows activation when letter typed

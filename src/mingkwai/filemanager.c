@@ -1,5 +1,6 @@
 #include "filemanager.h"
 #include "constants.h"
+#include "mingkwai/font.h"
 #include "mingkwai/page.h"
 #include "nfd.h"
 #include "raylib.h"
@@ -92,6 +93,47 @@ Page pageLoadDialog(nfdresult_t* outResult) {
     return page;
 }
 
+nfdresult_t pageExportDialog(const Page *page) {
+    nfdchar_t* outPath = nullptr;
+    nfdresult_t result = NFD_SaveDialog(DEFAULT_EXPORT_EXTENSION, nullptr, &outPath);
+    switch (result) {
+        case NFD_CANCEL:
+            TraceLog(LOG_INFO, "User cancelled export action");
+            return NFD_CANCEL;
+        case NFD_ERROR:
+            TraceLog(LOG_ERROR, "Export dialog failed with error: %s", 
+                NFD_GetError());
+            return NFD_ERROR;
+        case NFD_OKAY: 
+    }
+
+    // add .png extension if necessary
+    if (!IsFileExtension(outPath, "." DEFAULT_EXPORT_EXTENSION)) {
+        const char extension[] = "." DEFAULT_EXPORT_EXTENSION;
+        size_t len = strlen(outPath);
+        char* extended = realloc(outPath, len + sizeof(extension));
+        if (extended == nullptr) {
+            TraceLog(LOG_ERROR, "Failed to export page to %s, failed at "
+                "realloc when adding extension .png", outPath);
+            free(outPath);
+            return NFD_ERROR;
+        }
+        memcpy(extended + len, extension, sizeof(extension));
+        outPath = extended;
+    }
+    TraceLog(LOG_INFO, "Saving page to %s", outPath);
+
+    bool success = pageExport(page, outPath);
+    free(outPath);
+    if (!success) {
+        TraceLog(LOG_ERROR, "Failed to save page at location %s!", page->savePath);
+        return NFD_ERROR;
+    }
+    
+    return NFD_OKAY;
+
+}
+
 bool pageSave(const Page *page) {
     FILE* file = fopen(page->savePath, "w");
     if (file == nullptr) {
@@ -134,8 +176,39 @@ Page pageLoad(char *path, bool *result) {
 }
 
 bool pageExport(const Page *page, const char *path) {
-    // TODO
-    return false;
+    const float pixelPerPt = (float) IMAGE_DPI / POINTS_PER_IN;
+    const int width = (int)( PAGEWIDTH * pixelPerPt );
+    const int height = (int)( PAGEHEIGHT * pixelPerPt );
+    RenderTexture2D texture = LoadRenderTexture(width, height);
+    Camera2D camera = {
+        (Vector2){0, 0}, (Vector2){0, 0},
+        0, pixelPerPt
+    };
+    
+    BeginTextureMode(texture);
+    ClearBackground(RAYWHITE);
+    BeginMode2D(camera);
+    for (int i = 0; i < arrlen(page->glyphList); i++) {
+        drawTypewriterGlyph(page->glyphList[i], FONT_SIZE, 0, BLACK);
+    }
+    EndMode2D();
+    EndTextureMode();
+
+    Image outImage = LoadImageFromTexture(texture.texture);
+    // comes out as upside down otherwise since raylib coords are top down but 
+    // opengl are bottom up
+    ImageFlipVertical(&outImage);  
+    
+    bool result = ExportImage(outImage, path);
+    if (!result) {
+        TraceLog(LOG_ERROR, "Failed to export image (%d x %d Image) to %s",
+            outImage.width, outImage.height, path);
+    }
+
+    UnloadRenderTexture(texture);
+    UnloadImage(outImage);
+    
+    return result;
 }
 
 // =========================================================================
