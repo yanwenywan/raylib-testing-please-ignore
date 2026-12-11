@@ -1,6 +1,8 @@
 #include "button.h"
 #include "raylib.h"
 
+void NOOP() {}
+
 SimpleText makeSimpleText(char *text, int posX, int posY, 
                           int fontSize, Color color) {
     SimpleText out = { posX, posY, fontSize, color, text };
@@ -10,7 +12,9 @@ SimpleText makeSimpleText(char *text, int posX, int posY,
 SimpleButton makeSimpleButton(Rectangle rect, void (*action)(void), 
                               Color offColor, Color pressedColor, 
                               SimpleText label) {
-    SimpleButton out = { rect, offColor, pressedColor, label, action, B_NONE };
+    SimpleButton out = { 
+        rect, offColor, pressedColor, label, action, false, B_NONE 
+    };
     return out;
 }
 
@@ -32,6 +36,9 @@ void Button_update(SimpleButton *this, Camera2D camera) {
 
     if (IsMouseButtonReleased(button) && colliding) {
         this->action();
+        this->active = true;
+    } else {
+        this->active = false;
     }
 }
 

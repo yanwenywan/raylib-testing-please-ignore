@@ -24,6 +24,8 @@ typedef struct {
     char keyBuffer[2];  // buffer of typed characters: top and bottom
     char focusedKey;  // 0 or 1 for top or bottom
     
+    bool isDialogShowing;  // whether a dialog box is showing (and hence, to
+                           // skip all updates to the screen)
     bool lockedOnCursor;  // whether or not the camera should follow the cursor
     bool focusInverted;  // if the focus should be inverted from the focused key
     bool isPanning;  // if the page is currently being dragged

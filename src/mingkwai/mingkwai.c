@@ -63,13 +63,17 @@ void ming_init() {
     mingUi_init();
 }
 
-void ming_update([[maybe_unused]] float dt) {
+void ming_update(float dt) {
     // TODO: esc may be used later, this is temporary
     if (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_ESCAPE)) {
         changeScreen(MENU_SCREEN);
     }
     
     if (!mingkwaiScreen.loaded) return;
+
+    
+
+    if (state.isDialogShowing) return;
 
     state.focusedEntry = getEntryFromBuffer();
 
@@ -82,7 +86,7 @@ void ming_update([[maybe_unused]] float dt) {
     handleMouseInput();
     handleFileOpKeyInput();
     handleKeyInput();
-    mingUi_update(&state);
+    mingUi_update(&state, dt);
 }
 
 void ming_draw() {
@@ -213,6 +217,9 @@ void handleFileOpKeyInput() {
         nfdresult_t res = pageSaveAs(&state.openPage);
         if (res == NFD_ERROR) {
             TraceLog(LOG_ERROR, "Failed to save as page file");
+            mingUi_notify(MINGUI_POPUP_SAVE_FAILED);
+        } else if (res == NFD_OKAY) {
+            mingUi_notify(MINGUI_POPUP_SAVED);
         }
     }
     else if (isActive && IsKeyPressed(KEY_S)) {
@@ -220,11 +227,17 @@ void handleFileOpKeyInput() {
             nfdresult_t res = pageSaveAs(&state.openPage);
             if (res == NFD_ERROR) {
                 TraceLog(LOG_ERROR, "Failed to save as page file");
+                mingUi_notify(MINGUI_POPUP_SAVE_FAILED);
+            } else if (res == NFD_OKAY) {
+                mingUi_notify(MINGUI_POPUP_SAVED);
             }
         } else {
             bool res = pageSave(&state.openPage);
             if (!res) {
                 TraceLog(LOG_ERROR, "Failed to save page file");
+                mingUi_notify(MINGUI_POPUP_SAVE_FAILED);
+            } else {
+                mingUi_notify(MINGUI_POPUP_SAVED);
             }
         }
     }
@@ -233,18 +246,22 @@ void handleFileOpKeyInput() {
         Page page = pageLoadDialog(&result);
         if (result == NFD_ERROR) {
             TraceLog(LOG_ERROR, "Failed to load page file");
+            mingUi_notify(MINGUI_POPUP_OPEN_FAILED);
         } else {
             freePage(state.openPage);
             state.openPage = page;
             TraceLog(LOG_INFO, "Page loaded!");
+            // TODO: do we need a popup? i dont think so since the user can see
         }
     }
     else if (isActive && IsKeyPressed(KEY_E)) {
         nfdresult_t result = pageExportDialog(&state.openPage);
         if (result == NFD_ERROR) {
             TraceLog(LOG_ERROR, "Failed to export page to image");
+            mingUi_notify(MINGUI_POPUP_EXPORT_FAILED);
         } else if (result == NFD_OKAY) {
             TraceLog(LOG_INFO, "Successfully exported page");
+            mingUi_notify(MINGUI_POPUP_EXPORTED);
         }
     }
     else if (isActive && IsKeyPressed(KEY_N)) {

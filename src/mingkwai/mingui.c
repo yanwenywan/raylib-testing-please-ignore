@@ -1,4 +1,5 @@
 #include "mingui.h"
+#include "components/popups.h"
 #include "constants.h"
 #include "mingkwai/font.h"
 #include "mingkwai/dictionary.h"
@@ -8,6 +9,7 @@
 #include "raylib.h"
 #include "util.h"
 #include "components/button.h"
+#include <math.h>
 #include <string.h>
 
 #define VIEWFINDER_SPACING 80
@@ -29,6 +31,8 @@ typedef struct {
     AtlasTexture texture;
 } Key;
 
+void initPopups();
+
 void drawViewfinder(const Entry* entry);
 void drawKeyBuffer(const MingkwaiState* state);
 
@@ -45,6 +49,16 @@ static TextureAtlas keyTextures;
 static Key topKeys[TOP_KEYS];
 static Key bottomKeys[BOTTOM_KEYS-1];
 static Key optionKeys[OPTIONS_COUNT];
+static Popup savedPopup;
+static Popup exportedPopup;
+static Popup saveFailedPopup;
+static Popup openFailedPopup;
+static Popup exportFailedPopup;
+// for easier drawing / updating
+static Popup* popups[5] = {
+    &savedPopup, &exportedPopup, &saveFailedPopup, &openFailedPopup,
+    &exportFailedPopup
+};
 
 
 void mingUi_init() {
@@ -52,9 +66,10 @@ void mingUi_init() {
     keyTextures = loadTextureAtlas(ASSETS "textures/mingkwai-keys.png", 
         64, 64);
     initKeyboard();
+    initPopups();
 }
 
-void mingUi_update([[maybe_unused]] MingkwaiState* state) {
+void mingUi_update([[maybe_unused]] MingkwaiState* state, float dt) {
     if (IsWindowResized()) {
         uiCamera.zoom = calculateScreenZoomMin(UI_SCALE_W, UI_SCALE_H);
         uiCamera.offset = calculteScreenResizeOffset(UI_SCALE_W, UI_SCALE_H);
@@ -63,6 +78,10 @@ void mingUi_update([[maybe_unused]] MingkwaiState* state) {
     updateKeyboard(topKeys, TOP_KEYS, KTOP);
     updateKeyboard(bottomKeys, BOTTOM_KEYS-1, KBOTTOM);
     updateOptionKeys();
+
+    for (int i = 0; i < 5; i++) {
+        Popup_update(popups[i], dt);
+    }
 }
 
 void mingUi_draw(MingkwaiState* state) {
@@ -85,16 +104,22 @@ void mingUi_draw(MingkwaiState* state) {
             5, UI_SCALE_H / 2 - 25, 20, BLACK);
     }
 
+    for (int i = 0; i < 5; i++) {
+        Popup_draw(popups[i]);
+    }
+    
     Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
     const char* stateInfo = TextFormat(
         "Mouse on UI: (%.0f, %.0f)\n"
         "Cursor: (%d, %d)\n"
         "Locked: %d\n"
-        "Focused entry: %X",
+        "Focused entry: %X\n"
+        "popup: ts: %.2f, total: %.1f, fade:%.1f, fadefac: %.2f",
         mouse.x, mouse.y,
         (int)state->cursor.loc.x, (int)state->cursor.loc.y,
         state->lockedOnCursor,
-        state->focusedEntry
+        state->focusedEntry,
+        exportedPopup._timeShowing, exportedPopup.expiryTime, exportedPopup.fadeTime, fminf(1, exportedPopup._timeShowing / exportedPopup.fadeTime)
     );
     DrawText(stateInfo, 10, 10, 18, GREEN);
 
@@ -106,6 +131,46 @@ void mingUi_unload() {
 }
 
 // =========================================
+
+void mingUi_notify(MingUiEvent event) {
+    switch (event) {
+        case MINGUI_POPUP_SAVED:
+            Popup_popup(&savedPopup); break;
+        case MINGUI_POPUP_EXPORTED:
+            Popup_popup(&exportedPopup); break;
+        case MINGUI_POPUP_SAVE_FAILED:
+            Popup_popup(&saveFailedPopup); break;
+        case MINGUI_POPUP_OPEN_FAILED:
+            Popup_popup(&openFailedPopup); break;
+        case MINGUI_POPUP_EXPORT_FAILED:
+            Popup_popup(&exportFailedPopup); break;
+    }
+}
+
+// =========================================
+
+/*
+ * x: 870-1590 full space; 500 width 870+110 = 980
+ * y: 442-500 full space; 455-485
+ */
+void initPopups() {
+    Rectangle popupArea = { 980, 455, 500, 30 };
+    savedPopup = Popup_new(popupArea, 
+        "File saved to disk", 20, 
+        GREEN, LIME, BLACK, 3, 1);
+    exportedPopup = Popup_new(popupArea, 
+        "File exported to image", 20, 
+        BLUE, SKYBLUE, BLACK, 3, 1);
+    saveFailedPopup = Popup_new(popupArea, 
+        "ERROR: failed to save file, try again", 20, 
+        RED, PINK, BLACK, 3, 1);
+    openFailedPopup = Popup_new(popupArea, 
+        "ERROR: failed to open file, check file is not corrupt and try again", 20, 
+        RED, PINK, BLACK, 3, 1);
+    exportFailedPopup = Popup_new(popupArea, 
+        "ERROR: failed to export file, try again", 20, 
+        RED, PINK, BLACK, 3, 1);
+}
 
 void drawViewfinder(const Entry* entry) {
     // background box for the viewfinder - i imagine there will be graphics
