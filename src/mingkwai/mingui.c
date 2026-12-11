@@ -9,7 +9,6 @@
 #include "raylib.h"
 #include "util.h"
 #include "components/button.h"
-#include <math.h>
 #include <string.h>
 
 #define VIEWFINDER_SPACING 80
@@ -108,20 +107,18 @@ void mingUi_draw(MingkwaiState* state) {
         Popup_draw(popups[i]);
     }
     
-    Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
-    const char* stateInfo = TextFormat(
-        "Mouse on UI: (%.0f, %.0f)\n"
-        "Cursor: (%d, %d)\n"
-        "Locked: %d\n"
-        "Focused entry: %X\n"
-        "popup: ts: %.2f, total: %.1f, fade:%.1f, fadefac: %.2f",
-        mouse.x, mouse.y,
-        (int)state->cursor.loc.x, (int)state->cursor.loc.y,
-        state->lockedOnCursor,
-        state->focusedEntry,
-        exportedPopup._timeShowing, exportedPopup.expiryTime, exportedPopup.fadeTime, fminf(1, exportedPopup._timeShowing / exportedPopup.fadeTime)
-    );
-    DrawText(stateInfo, 10, 10, 18, GREEN);
+    // Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), uiCamera);
+    // const char* stateInfo = TextFormat(
+    //     "Mouse on UI: (%.0f, %.0f)\n"
+    //     "Cursor: (%d, %d)\n"
+    //     "Locked: %d\n"
+    //     "Focused entry: %X\n",
+    //     mouse.x, mouse.y,
+    //     (int)state->cursor.loc.x, (int)state->cursor.loc.y,
+    //     state->lockedOnCursor,
+    //     state->focusedEntry
+    // );
+    // DrawText(stateInfo, 10, 10, 18, GREEN);
 
     EndMode2D();
 }
